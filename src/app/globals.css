@@ -2149,3 +2149,40 @@ body.menu-open .theme-tab { visibility: hidden; }
 .aurora-field i:nth-child(2) { --orb: #3fe0c56e; top: 43%; right: 6%; }
 .aurora-field i:nth-child(3) { --orb: #ff8fd857; top: 23%; right: 6%; }
 
+.route-col, .route-line { display: none; }
+.route-curtain:not([hidden])[data-kind="column-wipe"] {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  background: transparent;
+}
+.route-curtain[data-kind="column-wipe"] .route-col {
+  display: block;
+  background: var(--curtain-bg);
+}
+.route-curtain[data-kind="scanline"] .route-line {
+  display: block;
+  height: 2px;
+  background: var(--orange);
+}
+.route-curtain:not([hidden])[data-kind="film-burn"] {
+  background: radial-gradient(circle, var(--orange), var(--accent-2) 25%, var(--curtain-bg) 68%);
+}
+.route-curtain:not([hidden])[data-kind="hard-cut"] {
+  display: grid;
+  place-items: center;
+  background: var(--orange);
+  color: var(--white);
+}
+.route-curtain[data-kind="hard-cut"]::after {
+  content: attr(data-label);
+  font: 900 clamp(28px, 8vw, 112px) var(--font-display), sans-serif;
+  text-transform: uppercase;
+  text-align: center;
+}
+.route-curtain:not([hidden])[data-kind="blur-dissolve"] {
+  background: linear-gradient(125deg, var(--orange), var(--accent-2));
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-curtain:not([hidden])[data-kind] { display: block; background: var(--curtain-bg); }
+  .route-curtain[data-kind] :is(.route-col, .route-line), .route-curtain[data-kind]::after { display: none; }
+}
