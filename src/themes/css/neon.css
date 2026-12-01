@@ -1,0 +1,48 @@
+html[data-theme="neon"] {
+  color-scheme: dark;
+  --black: #07070d;
+  --surface: #0f1020;
+  --surface-2: #11142b;
+  --white: #e8f0ff;
+  --muted: #8c95ba;
+  --muted-base: #8c95ba;
+  --header-ink: #07070df5;
+  --line: #00f0ff2e;
+  --strong-line: #00f0ff66;
+  --control-line: #00f0ff66;
+  --orange: #00f0ff;
+  --accent-2: #ff2bd6;
+  --font-display: var(--f-unbounded);
+  --font-label: var(--f-jetbrains);
+  --display-case: uppercase;
+  --display-tracking: -.02em;
+  --grain-opacity: .06;
+  --grain-blend: screen;
+  --radius-pill: 0px;
+  --radius-sheet: 0px;
+
+  & .hero-title { font-size: clamp(38px, 8.9vw, 130px); }
+  & .hero-visual { border: 1px solid var(--orange); }
+  & .hero-image img { filter: saturate(.9) contrast(1.12); }
+  & .grain-overlay { background: repeating-linear-gradient(transparent 0 2px, var(--orange) 2px 3px, transparent 3px 5px); }
+  & .marquee { border-block: 1px solid var(--orange); }
+  & .marquee-track { font-family: var(--font-label), monospace; text-transform: uppercase; }
+  & .video-viewport { perspective: 1200px; }
+  & .video-thumb, & .gallery-item { border: 1px solid var(--line); }
+  & .video-card[data-active] .video-thumb { border-color: var(--orange); }
+  & .project-row:is(:hover, :focus-visible) .project-name { text-shadow: -2px 0 var(--orange), 2px 0 var(--accent-2); }
+  & .button { border: 1px solid var(--orange); border-radius: 0; }
+  & .button:hover { background: var(--orange); color: var(--black); }
+  & .custom-cursor:not(.cursor-active) {
+    width: 18px; height: 18px; border: 0;
+    background: linear-gradient(var(--orange), var(--orange)) center/1px 100%,
+      linear-gradient(var(--orange), var(--orange)) center/100% 1px;
+    background-repeat: no-repeat;
+  }
+  & .cursor-dot { width: 6px; height: 6px; background: var(--black); }
+  & .custom-cursor.cursor-active { font-family: var(--font-label), monospace; border-radius: 0; }
+  & .neon-glitch {
+    position: fixed; inset: 0; z-index: 1;
+    width: 100%; height: 100%; opacity: .12; pointer-events: none;
+  }
+}

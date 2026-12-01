@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "../themes/css/cinematic.css";
 @import "../themes/css/editorial.css";
+@import "../themes/css/neon.css";
 
 :root {
   --accent-2: #ff5b1f;
