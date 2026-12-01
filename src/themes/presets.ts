@@ -77,5 +77,16 @@ export const MOTION_PRESETS: Record<ThemeId, MotionPreset> = {
     route: { kind: "hard-cut", out: .18, in: .06, ease: "steps(1)" },
     cursor: { kind: "square", ringLag: 0, dotLag: 0 },
   },
-  aurora: cinematic,
+  aurora: {
+    ...cinematic,
+    lenis: { ...cinematic.lenis, lerp: .06, wheelMultiplier: .9 },
+    ease: { ...cinematic.ease, out: "zc-cine", reveal: "zc-cine", spring: { stiffness: 500, damping: 30 } },
+    dur: { reveal: .9, stagger: .08, hover: .4 },
+    hero: "bloom", marquee: { seconds: 32, skewMax: 4, dir: -1, style: "ribbon" },
+    aboutWords: "mask-up", reels: { cardTilt: 0, cardScale: [.9, 1], progress: "bar" },
+    gallery: { scatter: .7, rotateMax: 3, ease: "power3.inOut", stagger: .05 },
+    work: "glass-lift", reveal: "blur-up",
+    route: { kind: "blur-dissolve", out: .26, in: .3, ease: "zc-cine" },
+    cursor: { kind: "blob", ringLag: .6, dotLag: .2 },
+  },
 };
