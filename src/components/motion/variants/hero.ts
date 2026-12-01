@@ -2,12 +2,12 @@ import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
 import { relativePin, type VariantContext } from "./shared";
 
-export function heroVariant({ select, all, desktop, pointer, options }: VariantContext) {
+export function heroVariant({ select, all, desktop, pointer, options, preset, calm }: VariantContext) {
   const hero = select(".hero");
   const heroImage = select<HTMLImageElement>(".hero-image img");
   if (desktop) {
     const heroTimeline = gsap.timeline({
-      scrollTrigger: { trigger: hero, ...relativePin("+=120%", 4) },
+      scrollTrigger: { trigger: hero, ...relativePin(preset.heroPinEnd, 4) },
     });
     heroTimeline
       .fromTo(
@@ -22,7 +22,7 @@ export function heroVariant({ select, all, desktop, pointer, options }: VariantC
       )
       .fromTo(
         ".hero-image",
-        { xPercent: 24, scale: 0.88 },
+        { xPercent: calm ? 9.6 : 24, scale: calm ? 0.952 : 0.88 },
         { xPercent: 0, scale: 1, ease: "none", duration: 1 },
         0,
       )
@@ -30,8 +30,8 @@ export function heroVariant({ select, all, desktop, pointer, options }: VariantC
         ".hero-title",
         { scale: 1, yPercent: 0, opacity: 1 },
         {
-          scale: 0.72,
-          yPercent: -28,
+          scale: calm ? 0.888 : 0.72,
+          yPercent: calm ? -11.2 : -28,
           opacity: 0,
           ease: "none",
           duration: 1,
@@ -52,8 +52,8 @@ export function heroVariant({ select, all, desktop, pointer, options }: VariantC
       "pointermove",
       (event) => {
         if (event.pointerType !== "mouse") return;
-        panX((event.clientX / innerWidth - 0.5) * 36);
-        panY((event.clientY / innerHeight - 0.5) * 36);
+        panX((event.clientX / innerWidth - 0.5) * (calm ? 14.4 : 36));
+        panY((event.clientY / innerHeight - 0.5) * (calm ? 14.4 : 36));
       },
       options,
     );
@@ -93,8 +93,8 @@ export function heroVariant({ select, all, desktop, pointer, options }: VariantC
             0.3,
             (box.height * 0.15) / Math.max(1, Math.hypot(dx, dy)),
           );
-          x(dx * strength);
-          y(dy * strength);
+          x(dx * strength * (calm ? 0.4 : 1));
+          y(dy * strength * (calm ? 0.4 : 1));
         },
         options,
       );
@@ -110,9 +110,9 @@ export function heroVariant({ select, all, desktop, pointer, options }: VariantC
     }
 }
 
-export function enterHeroVariant({ select, desktop }: VariantContext) {
+export function enterHeroVariant({ select, desktop, calm }: VariantContext) {
   if (scrollY >= innerHeight || location.hash) return;
-  if (desktop) {
+  if (desktop && !calm) {
     const split = SplitText.create(select(".hero-title-line"), {
       type: "chars",
       mask: "chars",
@@ -132,7 +132,7 @@ export function enterHeroVariant({ select, desktop }: VariantContext) {
   } else {
     gsap.fromTo(
       ".hero-title",
-      { y: 28, opacity: 0 },
+      { y: calm ? 11.2 : 28, opacity: 0 },
       { y: 0, opacity: 1, duration: 0.8, ease: "power3.out" },
     );
   }

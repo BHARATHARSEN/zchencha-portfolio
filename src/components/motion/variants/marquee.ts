@@ -2,15 +2,15 @@ import gsap from "gsap";
 import { site } from "@/data/site";
 import type { VariantContext } from "./shared";
 
-export function marqueeVariant({ select, options }: VariantContext) {
+export function marqueeVariant({ select, options, preset, calm }: VariantContext) {
   const hero = select(".hero");
   const band = select(".marquee");
   const bandTrack = select(".marquee-track");
   const marquee = gsap.to(bandTrack, {
-    xPercent: -25,
+    xPercent: 25 * preset.marquee.dir,
     repeat: -1,
     ease: "none",
-    duration: 28,
+    duration: preset.marquee.seconds * (calm ? 1.5 : 1),
     paused: true,
   });
   const skew = gsap.quickTo(bandTrack, "skewX", {
@@ -56,8 +56,8 @@ export function marqueeVariant({ select, options }: VariantContext) {
   const states = new Map<Element, boolean>();
   const updateLoops = () => {
     marquee.paused(document.hidden || !states.get(band));
-    cue.paused(document.hidden || !states.get(hero));
-    rotate.paused(document.hidden || !states.get(hero));
+    cue.paused(calm || document.hidden || !states.get(hero));
+    rotate.paused(calm || document.hidden || !states.get(hero));
   };
   const live = new IntersectionObserver((entries) => {
     for (const entry of entries)

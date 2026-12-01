@@ -11,6 +11,8 @@ import { reelsVariant } from "./variants/reels";
 import { workVariant } from "./variants/work";
 import { galleryVariant } from "./variants/gallery";
 import { revealVariant, contactVariant } from "./variants/reveal";
+import { useTheme } from "@/themes/context";
+import { MOTION_PRESETS } from "@/themes/presets";
 import { installCustomCursor } from "./custom-cursor";
 
 export function useHomeMotion({
@@ -18,6 +20,9 @@ export function useHomeMotion({
 }: {
   root: RefObject<HTMLDivElement | null>;
 }) {
+  const { theme, intensity, themeVersion } = useTheme();
+  const preset = MOTION_PRESETS[theme];
+  const calm = intensity === "calm";
   useGSAP(
     () => {
       const page = root.current;
@@ -31,7 +36,10 @@ export function useHomeMotion({
           finePointer: "(pointer: fine)",
         },
         (context, contextSafe) => {
-          if (context.conditions?.reduceMotion || !contextSafe) return;
+          if (context.conditions?.reduceMotion || !contextSafe) {
+            document.documentElement.dataset.triggers = "0";
+            return;
+          }
           const desktop = Boolean(context.conditions?.isDesktop);
           const pointer = Boolean(context.conditions?.finePointer);
           const listeners = new AbortController();
@@ -42,15 +50,14 @@ export function useHomeMotion({
           const all = <T extends HTMLElement = HTMLElement>(selector: string) =>
             Array.from(page.querySelectorAll<T>(selector));
 
-          const ctx = { page, select, all, desktop, pointer, options };
+          const ctx = { page, select, all, desktop, pointer, options, preset, calm };
           const header = select(".topbar");
           const heroImage = select<HTMLImageElement>(".hero-image img");
           const band = select(".marquee");
-          const cursor = pointer ? installCustomCursor(options) : null;
+          const cursor = pointer ? installCustomCursor(options, preset.cursor, calm) : null;
 
           heroVariant(ctx);
 
-          if (pointer && desktop) {
           workVariant(ctx);
 
           const { states, skew, marquee, speedReset, live } = marqueeVariant(ctx);
@@ -108,7 +115,8 @@ export function useHomeMotion({
                   cursor?.updateLabel();
                   if (!desktop || !states.get(band)) return;
                   const velocity = self.getVelocity();
-                  skew(gsap.utils.clamp(-8, 8, velocity / 400));
+                  const limit = preset.marquee.skewMax * (calm ? 0.4 : 1);
+                  skew(gsap.utils.clamp(-limit, limit, velocity / 400));
                   marquee.timeScale(
                     gsap.utils.clamp(0.6, 1.8, 1 + velocity / 2400),
                   );
@@ -139,10 +147,11 @@ export function useHomeMotion({
                 if (!listeners.signal.aborted) ScrollTrigger.refresh();
               });
             page.dataset.motionReady = "true";
+            document.documentElement.dataset.triggers = String(ScrollTrigger.getAll().length);
           });
-          void document.fonts.ready.then(() => setupText());
-
           revealVariant(ctx);
+          if (themeVersion) setupText();
+          else void document.fonts.ready.then(() => setupText());
           return () => {
             delete page.dataset.motionReady;
             listeners.abort();
@@ -158,6 +167,6 @@ export function useHomeMotion({
       );
       return () => mm.revert();
     },
-    { scope: root },
+    { scope: root, dependencies: [themeVersion, intensity, theme], revertOnUpdate: true },
   );
 }

@@ -1,10 +1,11 @@
 import gsap from "gsap";
 import type { VariantContext } from "./shared";
 
-export function workVariant({ all, desktop, pointer, options }: VariantContext) {
+export function workVariant({ all, desktop, pointer, options, calm }: VariantContext) {
   if (!pointer || !desktop) return;
     for (const row of all(".project-row")) {
-      const photo = row.querySelector(".project-preview");
+      const travel = calm ? 0.4 : 1;
+    const photo = row.querySelector(".project-preview");
       const x = gsap.quickTo(photo, "x", {
         duration: 0.45,
         ease: "power3",
@@ -36,8 +37,8 @@ export function workVariant({ all, desktop, pointer, options }: VariantContext) 
               event.clientX - box.right + box.width * 0.1 + 100,
             ),
           );
-          y(event.clientY - box.top - box.height / 2);
-          tilt(gsap.utils.clamp(-8, 8, event.movementX * 0.15));
+          y((event.clientY - box.top - box.height / 2) * travel);
+          tilt(gsap.utils.clamp(-8, 8, event.movementX * 0.15) * travel);
         },
         options,
       );

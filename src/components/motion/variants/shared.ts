@@ -1,3 +1,4 @@
+import type { MotionPreset } from "@/themes/types";
 import type { ScrollTrigger } from "gsap/ScrollTrigger";
 
 export const relativePin = (
@@ -13,6 +14,8 @@ export const relativePin = (
 });
  
 export type VariantContext = {
+  preset: MotionPreset;
+  calm: boolean;
   page: HTMLElement;
   select: <T extends HTMLElement = HTMLElement>(selector: string) => T;
   all: <T extends HTMLElement = HTMLElement>(selector: string) => T[];

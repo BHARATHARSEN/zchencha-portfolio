@@ -1908,3 +1908,11 @@ body {
   letter-spacing: normal;
   text-transform: none;
 }
+
+.theme-fade {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-route);
+  pointer-events: none;
+  opacity: 0;
+}

@@ -3,7 +3,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { videos } from "@/data/site";
 import { relativePin, type VariantContext } from "./shared";
 
-export function reelsVariant({ select, all, desktop, options }: VariantContext) {
+export function reelsVariant({ select, all, desktop, options, calm }: VariantContext) {
   const stage = select(".video-stage");
   const viewport = select(".video-viewport");
   const track = select(".video-track");
@@ -52,9 +52,9 @@ export function reelsVariant({ select, all, desktop, options }: VariantContext) 
       );
       gsap.fromTo(
         card.querySelector("img"),
-        { xPercent: -3, scale: 1.08 },
+        { xPercent: calm ? -1.2 : -3, scale: 1.08 },
         {
-          xPercent: 3,
+          xPercent: calm ? 1.2 : 3,
           ease: "none",
           scrollTrigger: {
             trigger: card,

@@ -2,7 +2,7 @@ import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
 import type { VariantContext } from "./shared";
 
-export function revealVariant({ all }: VariantContext) {
+export function revealVariant({ all, calm }: VariantContext) {
   for (const value of all(".stat-value")) {
     const final = Number(value.dataset.value);
     gsap.fromTo(
@@ -22,7 +22,7 @@ export function revealVariant({ all }: VariantContext) {
   for (const element of all("[data-reveal]")) {
     gsap.fromTo(
       element,
-      { y: 40, opacity: 0 },
+      { y: calm ? 16 : 40, opacity: 0 },
       {
         y: 0,
         opacity: 1,
@@ -54,7 +54,7 @@ export function revealVariant({ all }: VariantContext) {
   );
 }
 
-export function contactVariant({ select }: VariantContext) {
+export function contactVariant({ select, calm }: VariantContext) {
   SplitText.create(select(".contact-copy h2"), {
     type: "lines",
     mask: "lines",
@@ -62,7 +62,7 @@ export function contactVariant({ select }: VariantContext) {
     onSplit: (split) =>
       gsap.fromTo(
         split.lines,
-        { yPercent: 110 },
+        { yPercent: calm ? 44 : 110 },
         {
           yPercent: 0,
           stagger: 0.08,

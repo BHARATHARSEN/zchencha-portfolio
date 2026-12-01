@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useRef } from "react";
+import { createContext, useContext, useLayoutEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -9,6 +9,8 @@ import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
+import { useTheme } from "@/themes/context";
+import { MOTION_PRESETS } from "@/themes/presets";
 
 gsap.registerPlugin(ScrollTrigger, Flip, SplitText);
 
@@ -20,6 +22,7 @@ export const useScroller = () => useContext(ScrollContext);
 export const useRouteTransition = () => useContext(TransitionContext);
 
 export function MotionProvider({ children }: { children: React.ReactNode }) {
+  const { theme, switchScroll } = useTheme();
   const scroller = useRef<Lenis | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const curtain = useRef<HTMLDivElement>(null);
@@ -30,6 +33,42 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
   const previous = useRef(pathname);
   const router = useRouter();
 
+  useLayoutEffect(() => {
+    const lenis = scroller.current;
+    if (lenis) Object.assign(lenis.options, MOTION_PRESETS[theme].lenis);
+  }, [theme]);
+
+  useLayoutEffect(() => {
+    switchScroll.current = () => {
+      const sectionTop = (section: HTMLElement) =>
+        ScrollTrigger.getAll().find((trigger) => trigger.pin === section)?.start
+        ?? scrollY + section.getBoundingClientRect().top;
+      const sections = Array.from(document.querySelectorAll<HTMLElement>(
+        "#home, #about, #videos, #projects, #gallery, #socials, #contact",
+      ));
+      const y = scrollY;
+      const anchor = sections.reduce<HTMLElement | undefined>((nearest, section) =>
+        !nearest || Math.abs(sectionTop(section) - y) < Math.abs(sectionTop(nearest) - y)
+          ? section : nearest, undefined);
+      const offset = anchor ? y - sectionTop(anchor) : 0;
+      const lenis = scroller.current;
+      lenis?.stop();
+      return () => {
+        ScrollTrigger.refresh();
+        lenis?.resize();
+        const position = anchor
+          ? Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, sectionTop(anchor) + offset))
+          : y;
+        if (lenis) {
+          lenis.scrollTo(position, { immediate: true, force: true });
+          if (!document.querySelector(".theme-dialog[open]")) lenis.start();
+        } else window.scrollTo(0, position);
+        ScrollTrigger.update();
+      };
+    };
+    return () => { switchScroll.current = null; };
+  }, [switchScroll]);
+
   const { contextSafe } = useGSAP(
     () => {
       const previousRestoration = history.scrollRestoration;
@@ -39,12 +78,20 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
         const lenis = new Lenis({
           autoRaf: false,
           smoothWheel: true,
-          lerp: 0.08,
+          ...MOTION_PRESETS[theme].lenis,
           duration: 1.2,
           wheelMultiplier: 1,
-          touchMultiplier: 1.2,
+          touchMultiplier: 1,
+          virtualScroll: (event) => {
+            const multiplier = event.event.type.startsWith("touch")
+              ? lenis.options.touchMultiplier : lenis.options.wheelMultiplier;
+            event.deltaX *= multiplier;
+            event.deltaY *= multiplier;
+            return true;
+          },
           anchors: false,
         });
+        Object.assign(lenis.options, MOTION_PRESETS[theme].lenis);
         scroller.current = lenis;
         document.documentElement.classList.add("js-motion");
         const tick = (seconds: number) => lenis.raf(seconds * 1000);

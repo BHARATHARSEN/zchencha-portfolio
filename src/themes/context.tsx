@@ -1,9 +1,15 @@
 "use client";
 
-import { createContext, useContext, useLayoutEffect, useState } from "react";
+import { createContext, useContext, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { DEFAULT_THEME, isTheme, type Intensity, type ThemeId } from "./registry";
 
+type SwitchScroll = {
+  current: (() => () => void) | null;
+};
+
 type ThemeState = {
+  switchScroll: SwitchScroll;
   theme: ThemeId;
   intensity: Intensity;
   themeVersion: number;
@@ -37,6 +43,10 @@ function persist(key: "theme" | "intensity", param: "theme" | "motion", value: s
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const switchScroll = useRef<SwitchScroll["current"]>(null);
+  const request = useRef(0);
+  const fade = useRef<HTMLDivElement>(null);
+  const animation = useRef<Animation | undefined>(undefined);
   const [theme, updateTheme] = useState(readTheme);
   const [intensity, updateIntensity] = useState(readIntensity);
   const [themeVersion, updateVersion] = useState(0);
@@ -46,11 +56,45 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     updateIntensity(readIntensity());
   }, []);
 
-  function setTheme(value: ThemeId) {
-    if (value === readTheme()) return;
+  async function setTheme(value: ThemeId) {
+    const sequence = ++request.current;
+    const oldTheme = readTheme();
+    const overlay = fade.current;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    animation.current?.cancel();
+    if (overlay && !reduce && value !== oldTheme) {
+      overlay.style.background = getComputedStyle(document.documentElement).getPropertyValue("--curtain-bg");
+      const entering = overlay.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 110, fill: "forwards" });
+      animation.current = entering;
+      await entering.finished.catch(() => {});
+      if (sequence !== request.current) return;
+    }
+    if (value === oldTheme) return;
+    const restore = switchScroll.current?.();
     persist("theme", "theme", value);
-    updateTheme(value);
-    updateVersion((version) => version + 1);
+    // Resolve styles before asking the FontFaceSet for fonts used by this theme.
+    getComputedStyle(document.body).fontFamily;
+    if (!reduce) {
+      let deadline: ReturnType<typeof setTimeout> | undefined;
+      await Promise.race([
+        document.fonts.ready,
+        new Promise((resolve) => { deadline = setTimeout(resolve, 800); }),
+      ]);
+      clearTimeout(deadline);
+    }
+    if (sequence !== request.current) {
+      restore?.();
+      return;
+    }
+    flushSync(() => {
+      updateTheme(value);
+      updateVersion((version) => version + 1);
+    });
+    restore?.();
+    if (overlay && !reduce) {
+      animation.current?.cancel();
+      animation.current = overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110 });
+    }
   }
 
   function setIntensity(value: Intensity) {
@@ -59,8 +103,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <ThemeContext.Provider value={{ theme, intensity, themeVersion, setTheme, setIntensity }}>
+    <ThemeContext.Provider value={{ switchScroll, theme, intensity, themeVersion, setTheme, setIntensity }}>
       {children}
+      <div ref={fade} className="theme-fade" aria-hidden="true" />
     </ThemeContext.Provider>
   );
 }
