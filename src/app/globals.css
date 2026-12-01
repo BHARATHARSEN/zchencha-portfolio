@@ -2,6 +2,7 @@
 @import "../themes/css/cinematic.css";
 @import "../themes/css/editorial.css";
 @import "../themes/css/neon.css";
+@import "../themes/css/film.css";
 
 :root {
   --accent-2: #ff5b1f;

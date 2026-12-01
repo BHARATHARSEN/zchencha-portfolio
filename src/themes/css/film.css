@@ -1,0 +1,54 @@
+html[data-theme="film"] {
+  color-scheme: dark;
+  --black: #19130f;
+  --surface: #241b15;
+  --surface-2: #2c2018;
+  --white: #f3e6d3;
+  --muted: #b39e88;
+  --muted-base: #b39e88;
+  --header-ink: #19130ff5;
+  --line: #f3e6d324;
+  --strong-line: #f3e6d35c;
+  --orange: #e8a33d;
+  --accent-2: #c0442b;
+  --font-display: var(--f-cormorant);
+  --font-serif: var(--f-cormorant);
+  --font-label: var(--f-plex-mono);
+  --display-weight: 600;
+  --display-tracking: -.01em;
+  --photo-shading: #28140573;
+  --photo-matte: #2c2018;
+  --grain-opacity: .09;
+  --grain-blend: overlay;
+  --radius-l: 999px;
+  --radius-sheet: 12px;
+  --sprocket: radial-gradient(ellipse 5px 7px at center, var(--black) 96%, transparent) 0 0 / 18px 20px;
+
+  & .grain-overlay { inset: -12px; }
+  & .theme-panel { border-radius: 14px; }
+  & .hero-visual { border: solid var(--surface-2); border-width: 0 18px; border-radius: 12px; }
+  & .hero-visual::before {
+    content: ""; position: absolute; z-index: 1; inset: 0 -18px;
+    background: var(--sprocket) left top / 18px 20px repeat-y, var(--sprocket) right top / 18px 20px repeat-y;
+    pointer-events: none;
+  }
+  & :is(.hero-image, .about-photo, .gallery-item, .video-thumb) img { filter: sepia(.12) contrast(1.05) saturate(.9); }
+  & .marquee {
+    padding-block: 18px;
+    background: var(--sprocket) left top repeat-x, var(--sprocket) left bottom repeat-x, var(--surface-2);
+  }
+  & .marquee-track { font-family: var(--font-serif), serif; font-style: italic; }
+  & .video-thumb, & .gallery-item { border: 6px solid var(--white); }
+  & .gallery-item { border-bottom-width: 8px; }
+  & .reel-progress, & .custom-cursor.cursor-active { font-family: var(--font-label), monospace; }
+  & .button { border-radius: var(--radius-l); }
+  & .button-orange { background: var(--orange); color: var(--black); }
+  & .button:hover { transform: translateY(-1px); }
+  & .button:active { transform: scale(.97); }
+  & .custom-cursor { width: 28px; height: 28px; }
+  & .cursor-dot { width: 10px; height: 10px; }
+  @media (min-width: 1024px) {
+    & .hero-visual { height: auto; min-height: 0; aspect-ratio: 4 / 3; }
+    & .project-preview { transition: opacity .12s steps(2); }
+  }
+}
