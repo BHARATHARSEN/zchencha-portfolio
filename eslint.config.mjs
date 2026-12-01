@@ -1,9 +1,20 @@
-import { FlatCompat } from '@eslint/eslintrc';
-import { fileURLToPath } from 'node:url';
+import { FlatCompat } from "@eslint/eslintrc";
+import { fileURLToPath } from "node:url";
 
-const compat = new FlatCompat({ baseDirectory: fileURLToPath(new URL('.', import.meta.url)) });
+const compat = new FlatCompat({
+  baseDirectory: fileURLToPath(new URL(".", import.meta.url)),
+});
 const config = [
-  { ignores: ['.next/**', 'out/**', 'test-results/**', '.playwright-cli/**', 'next-env.d.ts', 'playwright-report/**'] },
-  ...compat.extends('next/core-web-vitals', 'next/typescript'),
+  {
+    ignores: [
+      ".next/**",
+      "out/**",
+      "test-results/**",
+      ".playwright-cli/**",
+      "next-env.d.ts",
+      "playwright-report/**",
+    ],
+  },
+  ...compat.extends("next/core-web-vitals", "next/typescript"),
 ];
 export default config;
