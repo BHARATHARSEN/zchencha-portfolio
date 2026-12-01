@@ -1,6 +1,35 @@
 @import "tailwindcss";
 
 :root {
+  --accent-2: #ff5b1f;
+  --font-display: var(--display);
+  --font-serif: var(--editorial);
+  --font-body: var(--display);
+  --font-label: var(--display);
+  --radius-s: 0px;
+  --radius-m: 2px;
+  --radius-l: 4px;
+  --radius-round: 50%;
+  --radius-pill: 999px;
+  --radius-sheet: 24px;
+  --radius-preview: 16px;
+  --border-w: 1px;
+  --grain-opacity: 0.045;
+  --grain-blend: normal;
+  --grain-size: 180px;
+  --curtain-bg: var(--black);
+  --focus-ring: var(--orange);
+  --selection-bg: Highlight;
+  --selection-fg: HighlightText;
+  --display-tracking: -0.085em;
+  --display-weight: 800;
+  --display-case: none;
+  --z-grain: 30;
+  --z-header: 35;
+  --z-switcher: 70;
+  --z-intro: 80;
+  --z-route: 90;
+  --z-cursor: 100;
   --black: #0b0b0c;
   --surface: #141416;
   --surface-2: #151515;
@@ -51,7 +80,7 @@ a {
 }
 a:focus-visible,
 button:focus-visible {
-  outline: 2px solid var(--orange);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 5px;
 }
 .wrap {
@@ -61,21 +90,22 @@ button:focus-visible {
 .grain-overlay {
   position: fixed;
   inset: 0;
-  z-index: 30;
+  z-index: var(--z-grain);
   pointer-events: none;
-  opacity: 0.045;
-  background-size: 180px 180px;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: var(--grain-blend);
+  background-size: var(--grain-size) var(--grain-size);
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
 }
 .custom-cursor {
   position: fixed;
   left: 0;
   top: 0;
-  z-index: 40;
+  z-index: var(--z-cursor);
   width: 10px;
   height: 10px;
   border: 1px solid var(--orange);
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   pointer-events: none;
   opacity: 0;
   transform: translate(-50%, -50%);
@@ -194,7 +224,7 @@ button:focus-visible {
 }
 .hero-title {
   font-size: clamp(76px, 11vw, 160px);
-  letter-spacing: -0.085em;
+  letter-spacing: var(--display-tracking);
   line-height: 0.77;
   font-weight: 800;
   margin: 0 0 56px;
@@ -390,7 +420,7 @@ button:focus-visible {
   right: 16px;
   width: 40px;
   height: 40px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   display: grid;
   place-items: center;
   padding-left: 2px;
@@ -427,7 +457,7 @@ button:focus-visible {
   width: 38px;
   height: 38px;
   border: 1px solid var(--line);
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   display: grid;
   place-items: center;
   transition:
@@ -915,7 +945,7 @@ h2 {
   background: var(--orange);
   transform: scaleX(0);
   transform-origin: left;
-  z-index: 35;
+  z-index: var(--z-header);
 }
 .menu-toggle,
 .mobile-menu {
@@ -1100,7 +1130,7 @@ dialog::backdrop {
   letter-spacing: -0.08em;
 }
 :focus-visible {
-  outline: 3px solid var(--orange);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
@@ -1162,15 +1192,15 @@ dialog::backdrop {
   }
 }
 body {
-  font-family: var(--display), Arial, sans-serif;
+  font-family: var(--font-body), Arial, sans-serif;
 }
 .ghost {
-  font-family: var(--editorial), Georgia, serif;
+  font-family: var(--font-serif), Georgia, serif;
   color: var(--editorial-ink);
   -webkit-text-stroke: 0;
 }
 .hero-title {
-  text-transform: none;
+  text-transform: var(--display-case);
 }
 .marquee {
   overflow: clip;
@@ -1191,7 +1221,7 @@ body {
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 50;
+  z-index: var(--z-cursor);
   pointer-events: none;
   border: 1px solid var(--orange);
   color: var(--white);
@@ -1224,7 +1254,7 @@ body {
 .intro-curtain:not([hidden]) {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  z-index: var(--z-intro);
   background: var(--orange);
   color: var(--black);
   display: flex;
@@ -1238,7 +1268,7 @@ body {
   line-height: 1;
 }
 .intro-curtain [data-counter] {
-  font: italic 8vw var(--editorial);
+  font: italic 8vw var(--font-serif);
 }
 .reel-progress {
   display: block;
@@ -1275,8 +1305,8 @@ body {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 90;
-  background: var(--black);
+  z-index: var(--z-route);
+  background: var(--curtain-bg);
 }
 .gallery-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1425,7 +1455,7 @@ body {
 .hero-note,
 .section-count,
 .footer {
-  font-family: var(--display), Arial, sans-serif;
+  font-family: var(--font-label), Arial, sans-serif;
   letter-spacing: normal;
   text-transform: none;
 }
@@ -1462,7 +1492,7 @@ body {
 
 .nav-contact {
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding-inline: 18px;
   color: var(--white);
 }
@@ -1566,10 +1596,10 @@ body {
 .cursor-dot {
   position: fixed;
   inset: 0 auto auto 0;
-  z-index: 51;
+  z-index: var(--z-cursor);
   width: 4px;
   height: 4px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--orange);
 }
 
@@ -1714,7 +1744,7 @@ body {
     color: var(--white);
   }
   .hero-visual {
-    border-radius: 24px;
+    border-radius: var(--radius-sheet);
   }
   .hero-scroll-line {
     display: none;
@@ -1804,7 +1834,7 @@ body {
 
   .about-photo {
     height: min(55svh, 515px);
-    border-radius: 16px;
+    border-radius: var(--radius-preview);
   }
 }
 

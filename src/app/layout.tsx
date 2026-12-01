@@ -4,14 +4,7 @@ import { site } from "@/data/site";
 import { SkipLink } from "@/components/layout/skip-link";
 import { Grain } from "@/components/layout/grain";
 import { MotionProvider } from "@/components/motion/provider";
-import { Geist, Instrument_Serif } from "next/font/google";
-const sans = Geist({ subsets: ["latin"], variable: "--display" });
-const serif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: "italic",
-  variable: "--editorial",
-});
+import { fontClasses } from "@/themes/fonts";
 
 const title = `${site.name} — ${site.tagline}`;
 const preview = {
@@ -41,8 +34,8 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body className={sans.variable + " " + serif.variable}>
+    <html lang="en" className={fontClasses}>
+      <body>
         <MotionProvider>
           <SkipLink />
           <Grain />

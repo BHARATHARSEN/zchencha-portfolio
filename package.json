@@ -13,7 +13,8 @@
     "test:regression": "playwright test --grep @regression",
     "test:visual": "playwright test --grep @visual",
     "test:a11y": "playwright test --grep @a11y",
-    "check": "npm run lint && npm run typecheck && npm run build && npm run test:e2e"
+    "check": "npm run lint && npm run typecheck && npm run build && npm run check:size && npm run test:e2e",
+    "check:size": "node scripts/check-first-load.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
