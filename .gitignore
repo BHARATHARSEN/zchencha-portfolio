@@ -5,3 +5,8 @@ node_modules/
 out/
 dist/
 *.tsbuildinfo
+
+git-connect.log
+test-results/
+.playwright-cli/
+playwright-report/
