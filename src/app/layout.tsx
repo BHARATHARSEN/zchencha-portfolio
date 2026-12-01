@@ -4,6 +4,8 @@ import { site } from "@/data/site";
 import { SkipLink } from "@/components/layout/skip-link";
 import { Grain } from "@/components/layout/grain";
 import { MotionProvider } from "@/components/motion/provider";
+import { ThemeProvider } from "@/themes/context";
+import { themeScript } from "@/themes/script";
 import { fontClasses } from "@/themes/fonts";
 
 const title = `${site.name} — ${site.tagline}`;
@@ -34,13 +36,18 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={fontClasses}>
+    <html lang="en" className={fontClasses} data-theme="cinematic" data-intensity="full" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
-        <MotionProvider>
-          <SkipLink />
-          <Grain />
-          {children}
-        </MotionProvider>
+        <ThemeProvider>
+          <MotionProvider>
+            <SkipLink />
+            <Grain />
+            {children}
+          </MotionProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
