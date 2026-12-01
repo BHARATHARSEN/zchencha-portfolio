@@ -4,6 +4,7 @@ import { site } from "@/data/site";
 import { SkipLink } from "@/components/layout/skip-link";
 import { Grain } from "@/components/layout/grain";
 import { MotionProvider } from "@/components/motion/provider";
+import { ThemeSwitcher } from "@/components/theme-switcher/switcher";
 import { ThemeProvider } from "@/themes/context";
 import { themeScript } from "@/themes/script";
 import { fontClasses } from "@/themes/fonts";
@@ -46,6 +47,7 @@ export default function RootLayout({
             <SkipLink />
             <Grain />
             {children}
+            <ThemeSwitcher />
           </MotionProvider>
         </ThemeProvider>
       </body>
