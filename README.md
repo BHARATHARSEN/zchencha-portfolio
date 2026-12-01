@@ -1,6 +1,6 @@
 # zchencha.com
 
-Personal portfolio for zchencha, creator of @godsecain and @Whatsyourplanbro.
+Personal portfolio for zchencha, focused on Instagram Reels, YouTube vlogs, creative projects, and photography.
 
 ## Local development
 
@@ -16,10 +16,10 @@ Open [http://localhost:3000](http://localhost:3000). Build and run the productio
 ## Updating content
 
 - Social profile URLs, name, and project cards are in `src/data/site.ts`.
-- Main page sections and copy are in `src/components/portfolio.tsx`.
-- Visual design and responsive behavior are in `src/app/globals.css`.
+- Main page sections and copy structure are in `src/components/portfolio.tsx`.
+- Visual design, responsive behavior, and reduced-motion rules are in `src/app/globals.css`.
 
-The current project descriptions and visual treatments are intentional placeholders. Replace them with approved bio copy, real project links, and creator-provided photography or video thumbnails when available.
+The current bio, projects, videos, profile links, and email are sample placeholders. Replace them with approved content in `src/data/site.ts`. The design is adapted from the MIT-licensed Sarang Next.js cinematic portfolio; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Deployment
 

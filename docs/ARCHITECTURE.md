@@ -1,67 +1,40 @@
-# Architecture and reference research
+# Architecture
 
-## Recommendation
+## Design direction
 
-Use **Next.js App Router, React, TypeScript, and Tailwind CSS v4** on Vercel. Keep the portfolio static-first with its profile, links, videos, and image paths in typed data; the interactive portfolio is a small client component for motion and smooth scrolling. Add MDX only if zchencha starts publishing long-form essays or a real editorial archive. Avoid a CMS, database, analytics, and 3D runtime until there is a clear need for them.
+The portfolio is a static, single-page creator site adapted from the MIT-licensed [Sarang Next.js cinematic portfolio](https://github.com/5araang/Nextjs-cinematic-portfolio). It carries over the template's cinematic dark canvas, oversized outlined serif type, orange accent, fine grain, large portrait framing, fixed navigation, and expressive scroll motion. The words, sections, image selection, and visual identity are tailored to zchencha. The original author's branding, avatar, developer/Shopify content, blog, seasonal assets, and backend features are not part of this site. See [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) for the required MIT notice.
 
-This stack fits the project because Vercel has first-party Next.js support, previews each branch, and can map branches to the requested domains. Next.js metadata covers SEO and social sharing without extra packages. A content creator portfolio benefits more from quick-loading social links, clear project storytelling, and easy updates than from a complex app shell. Static rendering also keeps the first version inexpensive and simple to maintain.
+## Stack and rendering
 
-### Libraries
+- **Next.js 15 App Router** and **React 19** render a static portfolio route with metadata.
+- **TypeScript** types the React application and content.
+- **Tailwind CSS v4** remains available in the project; the portfolio's cinematic system uses authored CSS tokens and section styles.
+- **GSAP 3 + ScrollTrigger** handle hero entrance, scroll-linked portrait/copy parallax, section reveals, transitions, magnetic links, custom pointer, and subtle card tilt.
+- **Lenis** provides smooth scrolling and fragment links. It is initialized only when reduced motion is not requested.
+- No database, API routes, server actions, analytics, CMS, email provider, or environment variables are needed. There is no Three.js/WebGL runtime.
 
-- **Next.js 15 App Router** — routing, rendering, metadata, and Vercel deployment.
-- **React 19** — composable sections and client-side motion where needed.
-- **TypeScript** — typed content and reliable changes as the site grows.
-- **Tailwind CSS v4** — utility styling and a small, build-time CSS layer. The MVP uses authored CSS for the distinct art direction; Tailwind is available for component work as the design system expands.
-- **DM Sans, DM Mono, and Playfair Display** — restrained sans/mono hierarchy with a sparing editorial serif accent. The current CSS loads these via Google Fonts; consider `next/font` with locally self-hosted files before launch if font privacy or third-party fetch control is important.
+The page is composed in `src/components/portfolio.tsx`. `src/data/site.ts` is the single source of truth for sample identity, bio, social links, contact email, projects, videos, and image paths. Keep the `isSample` flag, `TODO(zchencha)` markers, and sample data until zchencha supplies launch content.
 
-- **Motion for React (`motion`)** — scroll-triggered stagger reveals, a small hero parallax, and hover feedback. Motion is the React-native choice for this page; it avoids layering a second full animation engine over a small static site.
-- **Lenis (`lenis`)** — smooth scrolling on devices that do not request reduced motion, with native fragment anchors enabled. It is destroyed with the component and skipped entirely for reduced-motion users.
+## Motion and accessibility
 
-Do not add GSAP, Three.js, or React Three Fiber. Apple's measured iPhone and MacBook Pro pages use first-party `StaggeredFadeIn` components and check `prefers-reduced-motion`; they do not ship GSAP, Lenis, or Framer Motion. Third-party write-ups of other Apple pages describe scroll-scrubbed video stages, but those were not observed on the two pages measured. The Apple film player can load Three.js for WebGL, which is too heavy for this portfolio. The current `x.ai` URL redirects to `spacexsi.com`, a Next.js production site whose chunks contain Motion/Framer Motion APIs and reduced-motion configuration; `grok.com` chunks also contain these APIs. Across the phase-1 reference repos, Motion/Framer Motion is the common React choice (including `leerob/next-mdx-blog` and both Adrian Hajdin portfolios). GSAP is now free for commercial websites, but this static creator portfolio does not need two animation engines. No code is copied from unlicensed repositories.
+`prefers-reduced-motion: reduce` is honored in both CSS and JavaScript. In that mode, Lenis is not created; ScrollTrigger timelines, parallax/scrub, section wipes/reveals, the custom cursor, magnetic buttons, and card tilt are not initialized. Native browser scrolling and static content remain available. Links use semantic anchors, visible keyboard focus, descriptive image alt text, and stable image frames with explicit responsive `sizes`; the hero portrait is prioritized to reduce layout shift.
 
-### Motion and accessibility
+## Sections and image roles
 
-`MotionConfig reducedMotion="user"` follows the operating system preference. The reveal states are short and become static when reduced motion is set; the hero parallax resolves to zero, gallery hover scaling is omitted, and CSS transitions/scroll behavior are disabled. Lenis is not initialized when `useReducedMotion()` is true. Native `href="#section"` links remain in place and Lenis anchor support is enabled. No decorative animation autoplays.
-
-### Content and images
-
-`src/data/site.ts` is the single source of truth for sample bio, project, video, social, and contact content. It exports `isSample = true` and marks editable sample fields with `TODO(zchencha)` comments. Video thumbnails are local SVG placeholders under `public/images/samples/`; replace sample titles, descriptions, links, and thumbnails before launch. The four supplied images remain under `public/images/`: the navy portrait leads the hero, the window portrait appears in About, and all four appear in the gallery. Reuse the image-path data in `site.images` when changing image placement.
-
-## Research notes
-
-Reviewed repository metadata, root layouts, and package manifests for the ten requested repositories on 30 November 2026. Notes below are about structure and technology, not copied implementation.
-
-| Reference | Observed pattern | Application here |
-| --- | --- | --- |
-| `timlrx/tailwind-nextjs-starter-blog` | Next.js, TypeScript, Tailwind, focused `app`/`components`/`data` separation, mature publishing features | Adopt the small `app` + `components` + `data` separation; defer blog-specific tooling until needed. MIT. |
-| `bchiang7/v4` | Gatsby and styled-components; clear one-page story from intro through about, work, and contact | Borrow the concise narrative sequence and strong section hierarchy, not the visual identity. MIT. |
-| `leerob/next-mdx-blog` | Next.js App Router, Tailwind, TypeScript, MDX-oriented content | Keep App Router and add MDX only when editorial content exists. No license declared. |
-| `adrianhajdin/project_3D_developer_portfolio` | React Three Fiber and Three.js for immersive 3D | Skip 3D for the MVP; its asset and performance cost does not help a content-first portfolio enough. No license declared; ideas only. |
-| `arthelokyo/astrowind` | Astro/Tailwind, reusable widgets, SEO and publishing features | Confirms a static-first approach; Next is preferred here for direct Vercel integration and broader React familiarity. MIT. |
-| `Cveinnt/LiveTerm` | Config-driven Next.js site | Keep creator and project data separate from markup for quick updates. MIT. |
-| `satnaing/astro-paper` | Astro, TypeScript, accessible and search-friendly content system | Defer RSS/search because there is no article corpus yet. MIT. |
-| `RyanFitzgerald/devportfolio` | Minimal Astro portfolio driven by a central config | Follow the simple, data-driven content pattern in `src/data/site.ts`. MIT. |
-| `adrianhajdin/portfolio` | Next.js, Tailwind, motion, bento cards and 3D globe | Use modular section thinking; defer animation and globe. No license declared; ideas only. |
-| `said7388/developer-portfolio` | Recent Next App Router, React, Tailwind, data-driven sections | Confirms a modern section-based Next structure; adapt the sections to a creator rather than a developer. No license declared. |
+- **Hero:** `confident-studio-portrait.jpg`, a portrait parallax, oversized typography, and introductory links.
+- **About:** `thoughtful-workday-window.jpg` and the sample bio.
+- **Videos:** three local sample thumbnail SVGs and sample video content.
+- **Projects:** sample project rows.
+- **Gallery:** all four entries configured in `site.images.gallery` (including the two portraits, window photo, and neon waveform art).
+- **Contact:** sample email and social profiles, all editable in `src/data/site.ts`.
 
 ## Folder layout
 
 ```text
 src/
-  app/
-    globals.css        Design tokens, responsive styling, and global resets
-    layout.tsx         Root document and SEO/social metadata
-    page.tsx           Home route
-  components/
-    portfolio.tsx      One-page sections, Motion reveals, and Lenis setup
-  data/
-    site.ts            Sample profile, bio TODO, projects, videos, social links, and image paths
-public/images/         Optimized local portfolio photography and gallery art
-docs/
-  ARCHITECTURE.md      Stack rationale and reference research
-  DEPLOYMENT.md        Promotion policy and admin setup
-.github/workflows/
-  promotion-policy.yml Branch source and approval enforcement checks
+  app/                 App Router page, metadata, and global design system
+  components/          Static page composition and motion initialization
+  data/site.ts         Single source of truth for sample copy and media
+public/images/         Supplied photography and local sample video art
+docs/                  Architecture and deployment policy
 ```
-
-As the site grows, split `portfolio.tsx` into section components and move repeated content into typed data modules. Add `content/` and MDX tooling only for an actual publishing workflow.

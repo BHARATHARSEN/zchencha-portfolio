@@ -3,11 +3,11 @@ import './globals.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://zchencha.com'),
-  title: 'zchencha — Make room for what’s next',
-  description: 'A creator, a builder, and a work in progress. Explore zchencha’s videos, ideas, and projects.',
+  title: 'zchencha — Moments in motion',
+  description: 'Instagram Reels, YouTube vlogs, creative projects, and everyday moments from zchencha.',
   openGraph: {
-    title: 'zchencha — Make room for what’s next',
-    description: 'A creator, a builder, and a work in progress.',
+    title: 'zchencha — Moments in motion',
+    description: 'Instagram Reels, YouTube vlogs, creative projects, and everyday moments from zchencha.',
     url: 'https://zchencha.com',
     siteName: 'zchencha',
     type: 'website',

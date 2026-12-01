@@ -2,107 +2,205 @@
 
 import Image from 'next/image';
 import { useEffect, useRef } from 'react';
-import { motion, MotionConfig, useReducedMotion, useScroll, useTransform, type Variants } from 'motion/react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { site, videos } from '@/data/site';
+import { projects, site, videos } from '@/data/site';
 
-const rise: Variants = {
-  hidden: { opacity: 0, y: 22 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } },
-};
-
-const stagger: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.12 } },
-};
+gsap.registerPlugin(ScrollTrigger);
 
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   return <span aria-hidden="true" className="arrow">{diagonal ? '↗' : '→'}</span>;
 }
 
-function SmoothScroll() {
-  const reduceMotion = useReducedMotion();
+function MotionDirector() {
+  const cursorRef = useRef<HTMLSpanElement>(null);
+
   useEffect(() => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
     if (reduceMotion) return;
-    const lenis = new Lenis({ autoRaf: true, anchors: true, lerp: 0.09 });
-    return () => lenis.destroy();
-  }, [reduceMotion]);
-  return null;
-}
 
-function Reveal({ children, className = '', delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
-  const reduceMotion = useReducedMotion();
-  return <motion.div className={className} variants={rise} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.18 }} transition={{ delay: reduceMotion ? 0 : delay }}>{children}</motion.div>;
-}
+    const lenis = new Lenis({ lerp: 0.085, smoothWheel: true, anchors: true });
+    lenis.on('scroll', ScrollTrigger.update);
 
-function HeroPortrait() {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduceMotion = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const y = useTransform(scrollYProgress, [0, 1], [0, reduceMotion ? 0 : 42]);
-  return <motion.div ref={ref} className="hero-portrait" style={{ y }}>
-    <Image src={site.images.hero} alt="Studio portrait of zchencha in a navy blazer" fill priority sizes="(max-width: 600px) 82vw, 42vw" />
-    <span className="portrait-tag">zchencha · creator</span>
-  </motion.div>;
+    let pointerCleanup: (() => void) | undefined;
+    const context = gsap.context(() => {
+      const intro = gsap.timeline({ defaults: { ease: 'power4.out' }, delay: 0.18 });
+      intro.from('.nav-inner', { y: -24, opacity: 0, duration: 0.8 })
+        .from('.hero-kicker, .hero-cta', { y: 20, opacity: 0, duration: 0.75, stagger: 0.12 }, '-=0.3')
+        .from('.hero-title-line', { yPercent: 115, rotateX: -12, opacity: 0, duration: 1.05, stagger: 0.1 }, '-=0.45')
+        .from('.hero-note, .hero-index', { y: 18, opacity: 0, duration: 0.7, stagger: 0.12 }, '-=0.55')
+        .from('.hero-visual', { clipPath: 'inset(10% 0 10% 0)', scale: 1.08, opacity: 0, duration: 1.2 }, '-=1.05');
+
+      gsap.to('.hero-image', {
+        yPercent: 14,
+        ease: 'none',
+        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1 },
+      });
+      gsap.to('.hero-copy', {
+        y: -80,
+        opacity: 0.2,
+        ease: 'none',
+        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1.2 },
+      });
+
+      gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((element) => {
+        gsap.fromTo(element, { y: 42, opacity: 0 }, {
+          y: 0, opacity: 1, duration: 0.85, ease: 'power3.out',
+          scrollTrigger: { trigger: element, start: 'top 86%', once: true },
+        });
+      });
+      gsap.utils.toArray<HTMLElement>('[data-stagger]').forEach((group) => {
+        gsap.fromTo(group.children, { y: 34, opacity: 0 }, {
+          y: 0, opacity: 1, duration: 0.72, stagger: 0.12, ease: 'power3.out',
+          scrollTrigger: { trigger: group, start: 'top 84%', once: true },
+        });
+      });
+      gsap.utils.toArray<HTMLElement>('.section-wipe').forEach((section) => {
+        gsap.fromTo(section, { clipPath: 'inset(7% 0 0 0)' }, {
+          clipPath: 'inset(0% 0 0 0)', duration: 1, ease: 'power2.out',
+          scrollTrigger: { trigger: section, start: 'top 88%', once: true },
+        });
+      });
+
+      if (finePointer) {
+        const cursor = cursorRef.current;
+        const cursorX = gsap.quickTo(cursor, 'x', { duration: 0.22, ease: 'power3' });
+        const cursorY = gsap.quickTo(cursor, 'y', { duration: 0.22, ease: 'power3' });
+        const onPointerMove = (event: PointerEvent) => { cursorX(event.clientX); cursorY(event.clientY); };
+        window.addEventListener('pointermove', onPointerMove, { passive: true });
+        const hoverTargets = gsap.utils.toArray<HTMLElement>('a, button, [data-tilt]');
+        const onEnter = () => cursor?.classList.add('cursor-active');
+        const onLeave = () => cursor?.classList.remove('cursor-active');
+        hoverTargets.forEach((target) => {
+          target.addEventListener('pointerenter', onEnter);
+          target.addEventListener('pointerleave', onLeave);
+        });
+
+        const magneticTargets = gsap.utils.toArray<HTMLElement>('[data-magnetic]');
+        const magnets = magneticTargets.map((target) => {
+          const xTo = gsap.quickTo(target, 'x', { duration: 0.35, ease: 'power3.out' });
+          const yTo = gsap.quickTo(target, 'y', { duration: 0.35, ease: 'power3.out' });
+          const move = (event: PointerEvent) => {
+            const rect = target.getBoundingClientRect();
+            xTo((event.clientX - rect.left - rect.width / 2) * 0.16);
+            yTo((event.clientY - rect.top - rect.height / 2) * 0.16);
+          };
+          const reset = () => { xTo(0); yTo(0); };
+          target.addEventListener('pointermove', move);
+          target.addEventListener('pointerleave', reset);
+          return () => { target.removeEventListener('pointermove', move); target.removeEventListener('pointerleave', reset); };
+        });
+
+        const tilts = gsap.utils.toArray<HTMLElement>('[data-tilt]').map((target) => {
+          const rx = gsap.quickTo(target, 'rotateX', { duration: 0.4, ease: 'power3.out' });
+          const ry = gsap.quickTo(target, 'rotateY', { duration: 0.4, ease: 'power3.out' });
+          const move = (event: PointerEvent) => {
+            const rect = target.getBoundingClientRect();
+            ry(((event.clientX - rect.left) / rect.width - 0.5) * 5);
+            rx(-((event.clientY - rect.top) / rect.height - 0.5) * 5);
+          };
+          const reset = () => { rx(0); ry(0); };
+          target.addEventListener('pointermove', move);
+          target.addEventListener('pointerleave', reset);
+          return () => { target.removeEventListener('pointermove', move); target.removeEventListener('pointerleave', reset); };
+        });
+
+        pointerCleanup = () => {
+          window.removeEventListener('pointermove', onPointerMove);
+          hoverTargets.forEach((target) => {
+            target.removeEventListener('pointerenter', onEnter);
+            target.removeEventListener('pointerleave', onLeave);
+          });
+          magnets.forEach((cleanup) => cleanup());
+          tilts.forEach((cleanup) => cleanup());
+        };
+      }
+    });
+
+    return () => {
+      pointerCleanup?.();
+      context.revert();
+      lenis.destroy();
+    };
+  }, []);
+
+  return <span ref={cursorRef} className="custom-cursor" aria-hidden="true" />;
 }
 
 export function Portfolio() {
-  const reduceMotion = useReducedMotion();
-  return <MotionConfig reducedMotion="user">
-    <SmoothScroll />
-    <main>
-      <header className="topbar wrap">
+  return <>
+    <MotionDirector />
+    <div className="grain-overlay" aria-hidden="true" />
+    <header className="topbar">
+      <div className="wrap nav-inner">
         <a className="wordmark" href="#home" aria-label="zchencha home">zc<span>.</span></a>
-        <nav aria-label="Main navigation"><a href="#about">About</a><a href="#content">Videos</a><a href="#gallery">Gallery</a></nav>
-        <a className="nav-contact" href="#contact">Let’s talk <Arrow diagonal /></a>
-      </header>
+        <nav aria-label="Main navigation"><a href="#about">About</a><a href="#videos">Videos</a><a href="#projects">Projects</a><a href="#gallery">Gallery</a></nav>
+        <a className="nav-contact magnetic" data-magnetic href="#contact">Let’s connect <Arrow diagonal /></a>
+      </div>
+    </header>
 
-      <section className="hero wrap" id="home">
-        <motion.div className="hero-copy" variants={stagger} initial="hidden" animate="visible">
-          <motion.p className="eyebrow" variants={rise}><span className="status-dot" /> Instagram Reels · YouTube vlogs</motion.p>
-          <motion.h1 variants={rise}>Make room<br />for <span>what’s next.</span></motion.h1>
-          <motion.p className="hero-intro" variants={rise}>{site.bio} <span className="todo-marker">{site.bioTodo}</span></motion.p>
-          <motion.div className="hero-actions" variants={rise}><a className="button button-dark" href="#content">Watch the videos <Arrow /></a><a className="text-link" href="#about">A little about me <Arrow /></a></motion.div>
-        </motion.div>
-        <HeroPortrait />
-        <div className="hero-index"><span>zchencha.com</span><a href="#about">Scroll to explore ↓</a></div>
-      </section>
-
-      <section className="about section-pad" id="about">
-        <div className="wrap about-grid">
-          <Reveal className="section-label"><span>01</span> About</Reveal>
-          <Reveal className="about-main" delay={0.08}><p className="kicker">A short introduction</p><h2>Sharing moments, <em>one video at a time.</em></h2><p className="body-large">{site.bio}</p><a className="text-link" href={site.instagram} target="_blank" rel="noreferrer">Find me on Instagram <Arrow diagonal /></a></Reveal>
-          <Reveal className="about-photo" delay={0.16}><Image src={site.images.about} alt="A thoughtful workday by the window" fill sizes="(max-width: 600px) 80vw, 22vw" /><span>IN BETWEEN MOMENTS</span></Reveal>
+    <main>
+      <section className="hero" id="home">
+        <div className="wrap hero-layout">
+          <div className="hero-copy">
+            <p className="hero-kicker"><span className="orange-rule" /> Creator / storyteller</p>
+            <h1 className="hero-title"><span className="title-mask"><span className="hero-title-line ghost">Moments</span></span><span className="title-mask"><span className="hero-title-line">in motion<span className="orange-dot">.</span></span></span></h1>
+            <div className="hero-bottom">
+              <p className="hero-note">Instagram Reels<br />&amp; YouTube vlogs</p>
+              <a className="round-cta magnetic" data-magnetic href="#videos" aria-label="Explore videos">↓</a>
+              <a className="hero-cta" href="#about">Scroll to explore <span>↓</span></a>
+            </div>
+          </div>
+          <figure className="hero-visual" data-tilt>
+            <div className="hero-image"><Image src={site.images.hero} alt="Studio portrait of zchencha in a navy blazer" fill priority sizes="(max-width: 700px) 88vw, 48vw" /></div>
+            <figcaption><span>01 / 06</span><span>Behind the frame</span></figcaption>
+          </figure>
+          <div className="hero-index"><span>zchencha.com</span><span>Creator portfolio / 2026</span></div>
         </div>
       </section>
 
-      <section className="content section-pad" id="content">
+      <section className="about section-wipe" id="about">
+        <div className="wrap about-layout">
+          <div className="section-count" data-reveal><span>01</span> The person</div>
+          <div className="about-copy" data-reveal><p className="eyebrow">A short introduction</p><h2>Everyday life,<br /><span className="ghost">a little closer.</span></h2><p className="body-copy">{site.bio}</p><p className="todo-marker">{site.bioTodo}</p><a className="underline-link" href={site.instagram} target="_blank" rel="noreferrer">Find me on Instagram <Arrow diagonal /></a></div>
+          <figure className="about-photo" data-tilt><Image src={site.images.about} alt="A thoughtful workday by the window" fill sizes="(max-width: 700px) 80vw, 27vw" /><figcaption>In between moments</figcaption></figure>
+        </div>
+      </section>
+
+      <section className="videos section-wipe" id="videos">
         <div className="wrap">
-          <div className="section-heading"><Reveal><div className="section-label"><span>02</span> YouTube</div><h2>Recent <em>videos.</em></h2></Reveal><Reveal delay={0.1}><p>Vlogs and moments from the channel, What’s your plan bro.</p></Reveal></div>
-          <motion.div className="video-grid" variants={stagger} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.12 }}>
-            {videos.map((video) => <motion.a className="video-card" variants={rise} key={video.id} href={video.href}>
-              <div className="video-thumb"><Image src={video.thumbnail} alt={`Sample thumbnail for ${video.title}`} fill sizes="(max-width: 700px) 90vw, 31vw" /><span className="play-button">▶</span></div>
-              <div className="video-meta"><div><span className="kicker">{video.date}</span><h3>{video.title}</h3>{video.description && <p>{video.description}</p>}</div><span className="round-arrow"><Arrow diagonal /></span></div>
-            </motion.a>)}
-          </motion.div>
-          <div className="all-social"><span>More from zchencha</span><a href={site.youtubeChannel} target="_blank" rel="noreferrer">YouTube channel <Arrow diagonal /></a><a href={site.instagram} target="_blank" rel="noreferrer">Instagram profile <Arrow diagonal /></a></div>
+          <div className="section-heading" data-reveal><div><div className="section-count"><span>02</span> The channel</div><h2>Stories to<br /><span className="ghost">come back to.</span></h2></div><p>Little windows into the days, ideas, and things worth sharing.</p></div>
+          <div className="video-grid" data-stagger>{videos.map((video, index) => <a className="video-card" data-tilt key={video.id} href={video.href}>
+            <div className="video-thumb"><Image src={video.thumbnail} alt={`Sample thumbnail for ${video.title}`} fill sizes="(max-width: 700px) 90vw, 31vw" /><span className="play-button" aria-hidden="true">▶</span><span className="video-index">FILM 0{index + 1}</span></div>
+            <div className="video-info"><div><span className="eyebrow">{video.date}</span><h3>{video.title}</h3><p>{video.description}</p></div><span className="round-arrow"><Arrow diagonal /></span></div>
+          </a>)}</div>
+          <div className="social-links"><span>Keep watching</span><a href={site.youtubeChannel} target="_blank" rel="noreferrer">YouTube channel <Arrow diagonal /></a><a href={site.instagram} target="_blank" rel="noreferrer">Instagram Reels <Arrow diagonal /></a></div>
         </div>
       </section>
 
-      <section className="gallery section-pad" id="gallery">
+      <section className="projects section-wipe" id="projects">
         <div className="wrap">
-          <div className="section-heading"><Reveal><div className="section-label"><span>03</span> Gallery</div><h2>A few <em>frames.</em></h2></Reveal><Reveal delay={0.1}><p>Portraits and scenes from zchencha’s visual world.</p></Reveal></div>
-          <motion.div className="gallery-grid" variants={stagger} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.12 }}>
-            {site.images.gallery.map((image, index) => <motion.figure className={`gallery-item ${image.shape}`} variants={rise} key={image.src + index}>
-              <motion.div className="gallery-image" whileHover={reduceMotion ? undefined : { scale: 1.035 }} transition={{ duration: 0.45, ease: 'easeOut' }}><Image src={image.src} alt={image.alt} fill sizes="(max-width: 600px) 90vw, 45vw" />{index === 1 && <span className="gallery-accent">SIGNAL / 01</span>}</motion.div>
-            </motion.figure>)}
-          </motion.div>
+          <div className="section-heading" data-reveal><div><div className="section-count"><span>03</span> Selected work</div><h2>Ideas made<br /><span className="ghost">into something.</span></h2></div><p>A few creative projects, experiments, and things in progress.</p></div>
+          <div className="project-list" data-stagger>{projects.map((project, index) => <a className="project-row" data-magnetic key={project.name} href={project.href}>
+            <span className="project-number">0{index + 1}</span><span className="project-name">{project.name}</span><span className="project-description">{project.description}</span><span className="project-arrow"><Arrow diagonal /></span>
+          </a>)}</div>
         </div>
       </section>
 
-      <section className="contact section-pad" id="contact"><div className="wrap contact-inner"><Reveal className="section-label"><span>04</span> Say hello</Reveal><Reveal className="contact-copy" delay={0.08}><h2>Find me on<br /><em>the internet.</em></h2><p>Watch along on YouTube or find the Instagram profile.</p><div className="contact-actions"><a className="button button-light" href={site.youtube} target="_blank" rel="noreferrer">YouTube <Arrow diagonal /></a><a className="button button-outline" href={site.instagram} target="_blank" rel="noreferrer">Instagram <Arrow diagonal /></a></div></Reveal><Reveal className="contact-side" delay={0.16}><span className="contact-star">✳</span><p>Instagram Reels<br />and YouTube vlogs.</p><span>zchencha.com</span></Reveal></div></section>
+      <section className="gallery section-wipe" id="gallery">
+        <div className="wrap">
+          <div className="section-heading" data-reveal><div><div className="section-count"><span>04</span> Still frames</div><h2>Collected<br /><span className="ghost">along the way.</span></h2></div><p>Snapshots, scenes, and fragments of the visual world.</p></div>
+          <div className="gallery-grid" data-stagger>{site.images.gallery.map((image, index) => <figure className={`gallery-item ${image.shape}`} data-tilt key={image.src + index}><Image src={image.src} alt={image.alt} fill sizes="(max-width: 700px) 90vw, 45vw" />{index === 1 && <figcaption>Signal / 01</figcaption>}</figure>)}</div>
+        </div>
+      </section>
 
-      <footer className="footer wrap"><a className="wordmark" href="#home">zc<span>.</span></a><span>zchencha · zchencha.com</span><div><a href={site.instagram} target="_blank" rel="noreferrer">Instagram</a><a href={site.youtube} target="_blank" rel="noreferrer">YouTube</a><a href="#home">Back to top ↑</a></div></footer>
+      <section className="contact section-wipe" id="contact">
+        <div className="wrap contact-layout"><div className="section-count" data-reveal><span>05</span> Get in touch</div><div className="contact-copy" data-reveal><p className="eyebrow">Have something in mind?</p><h2>Let’s make<br /><span className="ghost ghost-orange">a good story.</span></h2><p>For collaborations, conversations, or a simple hello.</p><div className="contact-actions"><a className="button button-orange magnetic" data-magnetic href={`mailto:${site.email}`}>Say hello <Arrow diagonal /></a><a className="button button-quiet" href={site.youtube} target="_blank" rel="noreferrer">YouTube <Arrow diagonal /></a><a className="button button-quiet" href={site.instagram} target="_blank" rel="noreferrer">Instagram <Arrow diagonal /></a></div></div><div className="contact-aside" data-reveal><span className="asterisk">✳</span><p>Instagram Reels<br />and YouTube vlogs.</p><a href={`mailto:${site.email}`}>{site.email}</a></div></div>
+      </section>
     </main>
-  </MotionConfig>;
+
+    <footer className="footer wrap"><a className="wordmark" href="#home">zc<span>.</span></a><span>zchencha · zchencha.com</span><div><a href={site.instagram} target="_blank" rel="noreferrer">Instagram</a><a href={site.youtube} target="_blank" rel="noreferrer">YouTube</a><a href="#home">Back to top ↑</a></div></footer>
+  </>;
 }
