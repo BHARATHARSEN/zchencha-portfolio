@@ -1,64 +1,108 @@
-import { projects, site } from '@/data/site';
+'use client';
+
+import Image from 'next/image';
+import { useEffect, useRef } from 'react';
+import { motion, MotionConfig, useReducedMotion, useScroll, useTransform, type Variants } from 'motion/react';
+import Lenis from 'lenis';
+import { site, videos } from '@/data/site';
+
+const rise: Variants = {
+  hidden: { opacity: 0, y: 22 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } },
+};
+
+const stagger: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.12 } },
+};
 
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   return <span aria-hidden="true" className="arrow">{diagonal ? '↗' : '→'}</span>;
 }
 
+function SmoothScroll() {
+  const reduceMotion = useReducedMotion();
+  useEffect(() => {
+    if (reduceMotion) return;
+    const lenis = new Lenis({ autoRaf: true, anchors: true, lerp: 0.09 });
+    return () => lenis.destroy();
+  }, [reduceMotion]);
+  return null;
+}
+
+function Reveal({ children, className = '', delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
+  const reduceMotion = useReducedMotion();
+  return <motion.div className={className} variants={rise} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.18 }} transition={{ delay: reduceMotion ? 0 : delay }}>{children}</motion.div>;
+}
+
+function HeroPortrait() {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
+  const y = useTransform(scrollYProgress, [0, 1], [0, reduceMotion ? 0 : 42]);
+  return <motion.div ref={ref} className="hero-portrait" style={{ y }}>
+    <Image src={site.images.hero} alt="Studio portrait of zchencha in a navy blazer" fill priority sizes="(max-width: 600px) 82vw, 42vw" />
+    <span className="portrait-tag">zchencha · creator</span>
+  </motion.div>;
+}
+
 export function Portfolio() {
-  return (
+  const reduceMotion = useReducedMotion();
+  return <MotionConfig reducedMotion="user">
+    <SmoothScroll />
     <main>
       <header className="topbar wrap">
         <a className="wordmark" href="#home" aria-label="zchencha home">zc<span>.</span></a>
-        <nav aria-label="Main navigation">
-          <a href="#about">About</a><a href="#content">Content</a><a href="#projects">Projects</a>
-        </nav>
+        <nav aria-label="Main navigation"><a href="#about">About</a><a href="#content">Videos</a><a href="#gallery">Gallery</a></nav>
         <a className="nav-contact" href="#contact">Let’s talk <Arrow diagonal /></a>
       </header>
 
       <section className="hero wrap" id="home">
-        <div className="hero-copy">
-          <p className="eyebrow"><span className="status-dot" /> Creator · builder · always curious</p>
-          <h1>Make room<br />for <span>what’s next.</span></h1>
-          <p className="hero-intro">I’m zchencha — making things, sharing what I learn, and figuring out the next move along the way.</p>
-          <div className="hero-actions"><a className="button button-dark" href="#content">Explore my work <Arrow /></a><a className="text-link" href="#about">A little about me <Arrow /></a></div>
-        </div>
-        <div className="hero-art" aria-label="Abstract portrait placeholder">
-          <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
-          <div className="art-sun" /><div className="art-figure"><span className="figure-head" /><span className="figure-body" /></div>
-          <div className="art-caption"><span>IN PROGRESS</span><span>NYC · EVERYWHERE</span></div>
-          <span className="art-spark spark-one">✳</span><span className="art-spark spark-two">✳</span>
-        </div>
-        <div className="hero-index"><span>01 / 05</span><span>Scroll to explore ↓</span></div>
+        <motion.div className="hero-copy" variants={stagger} initial="hidden" animate="visible">
+          <motion.p className="eyebrow" variants={rise}><span className="status-dot" /> Instagram Reels · YouTube vlogs</motion.p>
+          <motion.h1 variants={rise}>Make room<br />for <span>what’s next.</span></motion.h1>
+          <motion.p className="hero-intro" variants={rise}>{site.bio} <span className="todo-marker">{site.bioTodo}</span></motion.p>
+          <motion.div className="hero-actions" variants={rise}><a className="button button-dark" href="#content">Watch the videos <Arrow /></a><a className="text-link" href="#about">A little about me <Arrow /></a></motion.div>
+        </motion.div>
+        <HeroPortrait />
+        <div className="hero-index"><span>zchencha.com</span><a href="#about">Scroll to explore ↓</a></div>
       </section>
 
       <section className="about section-pad" id="about">
         <div className="wrap about-grid">
-          <div className="section-label"><span>01</span> About</div>
-          <div className="about-main"><p className="kicker">A person, not a personal brand.</p><h2>Curiosity is a pretty good <em>compass.</em></h2><p className="body-large">I’m interested in the moments when an idea turns into something real — a conversation, a project, a new direction. This is where I collect a few of mine.</p><a className="text-link" href={site.instagram} target="_blank" rel="noreferrer">Follow along on Instagram <Arrow diagonal /></a></div>
-          <div className="about-note"><span className="note-mark">✳</span><p>Currently learning to stay curious, share the process, and keep the plan flexible.</p><span className="note-signature">— z</span></div>
+          <Reveal className="section-label"><span>01</span> About</Reveal>
+          <Reveal className="about-main" delay={0.08}><p className="kicker">A short introduction</p><h2>Sharing moments, <em>one video at a time.</em></h2><p className="body-large">{site.bio}</p><a className="text-link" href={site.instagram} target="_blank" rel="noreferrer">Find me on Instagram <Arrow diagonal /></a></Reveal>
+          <Reveal className="about-photo" delay={0.16}><Image src={site.images.about} alt="A thoughtful workday by the window" fill sizes="(max-width: 600px) 80vw, 22vw" /><span>IN BETWEEN MOMENTS</span></Reveal>
         </div>
       </section>
 
       <section className="content section-pad" id="content">
         <div className="wrap">
-          <div className="section-heading"><div><div className="section-label"><span>02</span> Out in the world</div><h2>Things worth a <em>watch.</em></h2></div><p>Ideas, experiments, and small moments from wherever I am right now.</p></div>
-          <div className="channel-grid">
-            <a className="channel-card youtube-card" href={site.youtube} target="_blank" rel="noreferrer"><div className="channel-visual youtube-visual"><span className="play-button">▶</span><span className="visual-type">VIDEO / YOUTUBE</span><span className="visual-words">WHAT’S<br />YOUR PLAN<span>?</span></span><span className="visual-counter">01 — 24</span></div><div className="channel-meta"><div><span className="kicker">Long form · YouTube</span><h3>Conversations with a little more room.</h3></div><span className="round-arrow"><Arrow diagonal /></span></div></a>
-            <a className="channel-card instagram-card" href={site.instagram} target="_blank" rel="noreferrer"><div className="channel-visual instagram-visual"><div className="insta-frame"><span>FIELD NOTES</span><b>good things<br />take a little<br /><i>figuring out.</i></b><small>GODSECAIN · 2026</small></div><span className="visual-type">MOMENTS / INSTAGRAM</span><span className="insta-stamp">zc<br />✳</span></div><div className="channel-meta"><div><span className="kicker">Short form · Instagram</span><h3>Little snapshots of the in-between.</h3></div><span className="round-arrow"><Arrow diagonal /></span></div></a>
-          </div>
-          <div className="all-social"><span>More where that came from</span><a href={site.youtube} target="_blank" rel="noreferrer">YouTube <Arrow diagonal /></a><a href={site.instagram} target="_blank" rel="noreferrer">Instagram <Arrow diagonal /></a></div>
+          <div className="section-heading"><Reveal><div className="section-label"><span>02</span> YouTube</div><h2>Recent <em>videos.</em></h2></Reveal><Reveal delay={0.1}><p>Vlogs and moments from the channel, What’s your plan bro.</p></Reveal></div>
+          <motion.div className="video-grid" variants={stagger} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.12 }}>
+            {videos.map((video) => <motion.a className="video-card" variants={rise} key={video.id} href={`https://www.youtube.com/watch?v=${video.id}`} target="_blank" rel="noreferrer">
+              <div className="video-thumb"><Image src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`} alt={`Thumbnail for ${video.title}`} fill sizes="(max-width: 700px) 90vw, 31vw" /><span className="play-button">▶</span></div>
+              <div className="video-meta"><div><span className="kicker">{video.date}</span><h3>{video.title}</h3>{video.description && <p>{video.description}</p>}</div><span className="round-arrow"><Arrow diagonal /></span></div>
+            </motion.a>)}
+          </motion.div>
+          <div className="all-social"><span>More from zchencha</span><a href={site.youtubeChannel} target="_blank" rel="noreferrer">YouTube channel <Arrow diagonal /></a><a href={site.instagram} target="_blank" rel="noreferrer">Instagram profile <Arrow diagonal /></a></div>
         </div>
       </section>
 
-      <section className="projects section-pad" id="projects">
-        <div className="wrap"><div className="section-heading"><div><div className="section-label"><span>03</span> On the workbench</div><h2>Ideas becoming <em>things.</em></h2></div><p>A couple of directions I’m exploring. More soon.</p></div>
-          <div className="project-list">{projects.map((project) => <article className={`project-row ${project.tone}`} key={project.number}><span className="project-number">{project.number}</span><div className="project-copy"><span className="kicker">{project.type}</span><h3>{project.title}</h3><p>{project.description}</p></div><span className="project-status"><i />{project.status}</span><span className="project-arrow"><Arrow diagonal /></span></article>)}</div>
+      <section className="gallery section-pad" id="gallery">
+        <div className="wrap">
+          <div className="section-heading"><Reveal><div className="section-label"><span>03</span> Gallery</div><h2>A few <em>frames.</em></h2></Reveal><Reveal delay={0.1}><p>Portraits and scenes from zchencha’s visual world.</p></Reveal></div>
+          <motion.div className="gallery-grid" variants={stagger} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.12 }}>
+            {site.images.gallery.map((image, index) => <motion.figure className={`gallery-item ${image.shape}`} variants={rise} key={image.src + index}>
+              <motion.div className="gallery-image" whileHover={reduceMotion ? undefined : { scale: 1.035 }} transition={{ duration: 0.45, ease: 'easeOut' }}><Image src={image.src} alt={image.alt} fill sizes="(max-width: 600px) 90vw, 45vw" />{index === 1 && <span className="gallery-accent">SIGNAL / 01</span>}</motion.div>
+            </motion.figure>)}
+          </motion.div>
         </div>
       </section>
 
-      <section className="contact section-pad" id="contact"><div className="wrap contact-inner"><div className="section-label"><span>04</span> Say hello</div><div className="contact-copy"><h2>Have a good<br />one in <em>mind?</em></h2><p>For collaborations, kind notes, or just to compare plans — my inbox is open.</p><a className="button button-light" href="mailto:hello@zchencha.com">hello@zchencha.com <Arrow diagonal /></a></div><div className="contact-side"><span className="contact-star">✳</span><p>Good things start<br />with a conversation.</p><span>zchencha.com · 2026</span></div></div></section>
+      <section className="contact section-pad" id="contact"><div className="wrap contact-inner"><Reveal className="section-label"><span>04</span> Say hello</Reveal><Reveal className="contact-copy" delay={0.08}><h2>Find me on<br /><em>the internet.</em></h2><p>Watch along on YouTube or find the Instagram profile.</p><div className="contact-actions"><a className="button button-light" href={site.youtube} target="_blank" rel="noreferrer">YouTube <Arrow diagonal /></a><a className="button button-outline" href={site.instagram} target="_blank" rel="noreferrer">Instagram <Arrow diagonal /></a></div></Reveal><Reveal className="contact-side" delay={0.16}><span className="contact-star">✳</span><p>Instagram Reels<br />and YouTube vlogs.</p><span>zchencha.com</span></Reveal></div></section>
 
-      <footer className="footer wrap"><a className="wordmark" href="#home">zc<span>.</span></a><span>Made with intention, in progress always.</span><div><a href={site.instagram} target="_blank" rel="noreferrer">Instagram</a><a href={site.youtube} target="_blank" rel="noreferrer">YouTube</a><a href="#home">Back to top ↑</a></div></footer>
+      <footer className="footer wrap"><a className="wordmark" href="#home">zc<span>.</span></a><span>zchencha · zchencha.com</span><div><a href={site.instagram} target="_blank" rel="noreferrer">Instagram</a><a href={site.youtube} target="_blank" rel="noreferrer">YouTube</a><a href="#home">Back to top ↑</a></div></footer>
     </main>
-  );
+  </MotionConfig>;
 }
