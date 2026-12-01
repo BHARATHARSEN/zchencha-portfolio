@@ -1,3 +1,5 @@
+import { navLinks, site } from "@/data/site";
+import { Separator } from "../ui/separator";
 import { SocialLinks } from "../ui/socials";
 export function Footer() {
   return (
@@ -9,8 +11,16 @@ export function Footer() {
       >
         zchencha<span>.</span>
       </a>
-      <span>Sample portfolio · TODO(zchencha)</span>
-      <SocialLinks />
+      <span>{site.sampleNotice}</span>
+      <SocialLinks labels />
+      <Separator className="footer-rule" />
+      <nav aria-label="Footer navigation">
+        {navLinks.map(([label, href]) => (
+          <a key={href} href={href}>
+            {label}
+          </a>
+        ))}
+      </nav>
       <div>
         <a href="#home">Back to top ↑</a>
       </div>

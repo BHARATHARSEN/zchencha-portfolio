@@ -1,5 +1,7 @@
 "use client";
+
 import { createContext, useContext, useRef } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Flip } from "gsap/Flip";
@@ -8,25 +10,48 @@ import { useGSAP } from "@gsap/react";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 
-gsap.registerPlugin(ScrollTrigger, Flip, SplitText, useGSAP);
+gsap.registerPlugin(ScrollTrigger, Flip, SplitText);
+
 const ScrollContext = createContext<{ current: Lenis | null }>({
   current: null,
 });
+const TransitionContext = createContext<(href: string) => boolean>(() => false);
 export const useScroller = () => useContext(ScrollContext);
+export const useRouteTransition = () => useContext(TransitionContext);
+
 export function MotionProvider({ children }: { children: React.ReactNode }) {
   const scroller = useRef<Lenis | null>(null);
   const root = useRef<HTMLDivElement>(null);
-  useGSAP(
+  const curtain = useRef<HTMLDivElement>(null);
+  const pending = useRef<string | null>(null);
+  const tween = useRef<gsap.core.Tween | null>(null);
+  const recovery = useRef<number | undefined>(undefined);
+  const pathname = usePathname();
+  const previous = useRef(pathname);
+  const router = useRouter();
+
+  const { contextSafe } = useGSAP(
     () => {
+      const previousRestoration = history.scrollRestoration;
+      ScrollTrigger.clearScrollMemory("manual");
       const media = gsap.matchMedia();
       media.add("(prefers-reduced-motion: no-preference)", () => {
-        const lenis = new Lenis({ smoothWheel: true, lerp: 0.085 });
+        const lenis = new Lenis({
+          autoRaf: false,
+          smoothWheel: true,
+          lerp: 0.08,
+          duration: 1.2,
+          wheelMultiplier: 1,
+          touchMultiplier: 1.2,
+          anchors: false,
+        });
         scroller.current = lenis;
         document.documentElement.classList.add("js-motion");
         const tick = (seconds: number) => lenis.raf(seconds * 1000);
         gsap.ticker.lagSmoothing(0);
         gsap.ticker.add(tick);
         lenis.on("scroll", ScrollTrigger.update);
+
         const navigate = (event: MouseEvent) => {
           if (
             event.defaultPrevented ||
@@ -42,13 +67,18 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
           const target = link && document.getElementById(link.hash.slice(1));
           if (!target || !link) return;
           event.preventDefault();
-          history.pushState(null, "", link.hash);
+          if (location.hash !== link.hash)
+            history.pushState(null, "", link.hash);
           const pin = ScrollTrigger.getAll().find(
             (trigger) => trigger.pin === target,
           );
-          lenis.scrollTo(pin ? Math.max(0, pin.start - 72) : target, {
-            offset: pin ? 0 : -72,
+          const top =
+            pin?.start ?? window.scrollY + target.getBoundingClientRect().top;
+          lenis.scrollTo(target.id === "home" ? 0 : Math.max(0, top - 80), {
+            duration: target.id === "home" ? 1.2 : 1.1,
+            easing: (t) => 1 - (1 - t) ** 3,
             force: true,
+            onComplete: () => ScrollTrigger.update(),
           });
           if (target.id === "main") target.focus({ preventScroll: true });
         };
@@ -61,13 +91,117 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
           document.documentElement.classList.remove("js-motion");
         };
       });
-      return () => media.revert();
+
+      const interrupt = (event: KeyboardEvent) => {
+        if (event.key === "Escape" && pending.current && tween.current)
+          tween.current.progress(1);
+      };
+      const clearOnHistory = () => {
+        tween.current?.kill();
+        pending.current = null;
+        window.clearTimeout(recovery.current);
+        if (curtain.current) curtain.current.hidden = true;
+        if (location.pathname !== previous.current) return;
+        const hash = location.hash;
+        const anchor = hash && document.getElementById(hash.slice(1));
+        const pin =
+          anchor &&
+          ScrollTrigger.getAll().find((trigger) => trigger.pin === anchor);
+        const top = anchor
+          ? pin
+            ? pin.start
+            : scrollY + anchor.getBoundingClientRect().top
+          : 0;
+        const position = Math.max(0, top - 80);
+        if (scroller.current)
+          scroller.current.scrollTo(position, { immediate: true, force: true });
+        else window.scrollTo(0, position);
+      };
+      window.addEventListener("keydown", interrupt);
+      window.addEventListener("popstate", clearOnHistory);
+      return () => {
+        ScrollTrigger.clearScrollMemory(previousRestoration);
+        media.revert();
+        window.removeEventListener("keydown", interrupt);
+        window.removeEventListener("popstate", clearOnHistory);
+        window.clearTimeout(recovery.current);
+      };
     },
     { scope: root },
   );
+
+  const navigate = contextSafe((href: string) => {
+    const element = curtain.current;
+    if (!element || new URL(href, location.href).pathname === pathname)
+      return false;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    tween.current?.kill();
+    window.clearTimeout(recovery.current);
+    pending.current = href;
+    element.hidden = false;
+    tween.current = gsap.fromTo(
+      element,
+      reduce ? { opacity: 0, yPercent: 0 } : { opacity: 1, yPercent: 100 },
+      {
+        ...(reduce ? { opacity: 1 } : { yPercent: 0 }),
+        duration: reduce ? 0.07 : 0.3,
+        ease: "power4.inOut",
+        onComplete: () => {
+          router.push(href, { scroll: false });
+          recovery.current = window.setTimeout(() => {
+            element.hidden = true;
+            pending.current = null;
+          }, 3000);
+        },
+      },
+    );
+    return true;
+  });
+
+  useGSAP(
+    () => {
+      if (previous.current === pathname) return;
+      previous.current = pathname;
+      const href = pending.current;
+      pending.current = null;
+      window.clearTimeout(recovery.current);
+      const hash = (href && new URL(href, location.href).hash) || location.hash;
+      const target = hash && document.getElementById(hash.slice(1));
+      const position = target
+        ? Math.max(0, window.scrollY + target.getBoundingClientRect().top - 80)
+        : 0;
+      if (scroller.current)
+        scroller.current.scrollTo(position, { immediate: true, force: true });
+      else window.scrollTo(0, position);
+
+      const element = curtain.current;
+      if (!href || !element || element.hidden) return;
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      tween.current = gsap.to(element, {
+        ...(reduce ? { opacity: 0 } : { yPercent: -100 }),
+        duration: reduce ? 0.07 : 0.3,
+        ease: "power4.inOut",
+        onComplete: () => {
+          element.hidden = true;
+        },
+      });
+    },
+    { scope: root, dependencies: [pathname], revertOnUpdate: false },
+  );
+
   return (
     <ScrollContext.Provider value={scroller}>
-      <div ref={root}>{children}</div>
+      <TransitionContext.Provider value={navigate}>
+        <div ref={root}>
+          {children}
+          <div
+            ref={curtain}
+            className="route-curtain"
+            hidden
+            aria-hidden="true"
+          />
+        </div>
+      </TransitionContext.Provider>
     </ScrollContext.Provider>
   );
 }

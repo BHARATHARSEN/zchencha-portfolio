@@ -13,11 +13,14 @@ export function SocialLinks({ labels = false }: { labels?: boolean }) {
   return (
     <div className={labels ? "social-directory" : "social-icons"}>
       {socials.map((profile) => {
-        const label =
-          profile.label + (profile.placeholder ? " (sample profile)" : "");
+        const label = [profile.label, profile.handle, "opens in a new tab"]
+          .filter(Boolean)
+          .join(", ");
+        const icon = profile.id.split("-")[0] as keyof typeof paths;
         return (
           <a
-            key={profile.href}
+            key={profile.id}
+            data-social={profile.id}
             href={profile.href}
             aria-label={label}
             title={label}
@@ -33,9 +36,14 @@ export function SocialLinks({ labels = false }: { labels?: boolean }) {
               stroke="currentColor"
               strokeWidth="1.6"
             >
-              <path d={paths[profile.icon]} />
+              <path d={paths[icon]} />
             </svg>
-            {labels && label}
+            {(labels || profile.placeholder) && (
+              <span>
+                {profile.label}
+                {labels && profile.handle && ` ${profile.handle}`}
+              </span>
+            )}
           </a>
         );
       })}

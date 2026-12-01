@@ -1,20 +1,22 @@
 import Image from "next/image";
-import { site } from "@/data/site";
-export function Hero({ localTime }: { localTime: string }) {
+import { imageAlt, site } from "@/data/site";
+export function Hero() {
   return (
     <section className="hero" id="home">
       <div className="wrap hero-layout">
         <div className="hero-copy">
           <p className="hero-kicker">
-            <span className="orange-rule" /> Creator · Reels · Vlogs
+            <span className="orange-rule" /> Creator · Reels ·{" "}
+            <span className="kicker-format">{site.heroKicker[0]}</span>
           </p>
           <h1 className="hero-title">
             <span className="title-mask">
-              <span className="hero-title-line">zchencha</span>
+              <span className="hero-title-line">{site.name}</span>
             </span>
             <span className="title-mask">
               <span className="hero-title-line ghost">
-                in motion<span className="orange-dot">.</span>
+                {site.heroLine}
+                <span className="orange-dot">.</span>
               </span>
             </span>
           </h1>
@@ -24,16 +26,11 @@ export function Hero({ localTime }: { localTime: string }) {
               <br />
               &amp; YouTube vlogs
             </p>
-            <a
-              className="round-cta magnetic"
-              data-magnetic
-              href="#videos"
-              aria-label="Explore reels and vlogs"
-            >
-              ↓
+            <a className="hero-cta" href="#videos">
+              Watch reels <span aria-hidden="true">↓</span>
             </a>
-            <a className="hero-cta" href="#about">
-              Scroll to explore <span>↓</span>
+            <a className="hero-cta" href="#projects">
+              View work <span aria-hidden="true">↓</span>
             </a>
           </div>
         </div>
@@ -41,21 +38,14 @@ export function Hero({ localTime }: { localTime: string }) {
           <div className="hero-image">
             <Image
               src={site.images.hero}
-              alt="Studio portrait in a navy blazer"
+              alt={imageAlt(site.images.hero)}
               fill
               priority
-              sizes="(max-width: 700px) 88vw, 48vw"
+              sizes="(max-width: 700px) 90vw, (min-width: 1024px) 100vw, 48vw"
             />
           </div>
-          <figcaption>
-            <span>Creator portfolio</span>
-            <span>New York · {localTime || "Local time"}</span>
-          </figcaption>
         </figure>
-        <div className="hero-index">
-          <span>zchencha.com</span>
-          <span>Stories in motion</span>
-        </div>
+        <span className="hero-scroll-line" aria-hidden="true" />
       </div>
     </section>
   );

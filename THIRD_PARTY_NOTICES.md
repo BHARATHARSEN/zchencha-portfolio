@@ -21,3 +21,14 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Geist and Instrument Serif are distributed under the SIL Open Font License 1.1. Next.js self-hosts the selected Google Fonts subsets. Lenis is distributed under the MIT license. GSAP, ScrollTrigger, Flip and SplitText use the GSAP Standard License.
+
+## Interface and animation components
+
+- [shadcn/ui](https://github.com/shadcn-ui/ui), MIT, copyright shadcn. The Button and Separator use the registry component conventions. Dialog uses a native top-layer implementation with the shadcn content slot.
+- [Kokonut UI Slide Text Button](https://kokonutui.com/docs/components/slide-text-button), MIT, copyright Kokonut Labs. The header adapts the shared-grid text swap.
+- [Motion](https://github.com/motiondivision/motion), MIT. Used for press, focus, menu and toast motion.
+- [Radix UI Slot](https://github.com/radix-ui/primitives), MIT. Used by the shadcn Button adaptation.
+
+Licensed MIT components are subject to the permission and warranty terms above.

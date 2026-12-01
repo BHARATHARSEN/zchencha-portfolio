@@ -10,3 +10,7 @@ git-connect.log
 test-results/
 .playwright-cli/
 playwright-report/
+.jury/
+.shots/
+.hallmark/
+blob-report/

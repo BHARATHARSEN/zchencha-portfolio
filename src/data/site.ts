@@ -1,55 +1,110 @@
 // All content is illustrative until zchencha supplies approved launch content.
 export const isSample = true;
 
-export const socials = [
+export type SocialLink = {
+  id: string;
+  label: string;
+  handle?: string;
+  href: string;
+  placeholder: boolean;
+};
+
+export const socials: SocialLink[] = [
   {
-    label: "Instagram · godsecain",
-    icon: "instagram",
+    id: "instagram-godsecain",
+    label: "Instagram",
+    handle: "@godsecain",
     href: "https://instagram.com/godsecain",
     placeholder: false,
   },
   {
-    label: "Instagram · xpossessedx",
-    icon: "instagram",
+    id: "instagram-xpossessedx",
+    label: "Instagram",
+    handle: "@xpossessedx",
     href: "https://instagram.com/xpossessedx",
     placeholder: false,
   },
   {
+    id: "youtube-whatsyourplanbro",
     label: "YouTube",
-    icon: "youtube",
+    handle: "@Whatsyourplanbro",
     href: "https://youtube.com/@Whatsyourplanbro",
     placeholder: false,
   },
-  // TODO(zchencha): replace the following three sample profiles.
+  // TODO(zchencha): replace the sample LinkedIn profile.
   {
-    label: "LinkedIn",
-    icon: "linkedin",
-    href: "https://www.linkedin.com/in/your-profile",
+    id: "linkedin",
+    label: "LinkedIn (preview link)",
+    handle: "sample-zchencha",
+    href: "https://www.linkedin.com/in/sample-zchencha",
     placeholder: true,
   },
+  // TODO(zchencha): replace the sample Substack profile.
   {
-    label: "Substack",
-    icon: "substack",
-    href: "https://yourname.substack.com",
+    id: "substack",
+    label: "Substack (preview link)",
+    href: "https://example.substack.com",
     placeholder: true,
   },
+  // TODO(zchencha): replace the sample X profile.
   {
-    label: "X / Twitter",
-    icon: "x",
-    href: "https://x.com/yourhandle",
+    id: "x",
+    label: "X (preview link)",
+    handle: "@sample_zchencha",
+    href: "https://x.com/sample_zchencha",
     placeholder: true,
   },
+];
+
+export const navLinks = [
+  ["About", "#about"],
+  ["Reels", "#videos"],
+  ["Work", "#projects"],
+  ["Gallery", "#gallery"],
+  ["Socials", "#socials"],
+  ["Contact", "#contact"],
 ] as const;
 
 export const site = {
   name: "zchencha",
   domain: "zchencha.com",
   bio: "A creator portfolio built around the small details that make a day memorable: a room changing with the light, a new idea taking shape, and the moments in between. This sample introduction shows how a personal story and creative focus can live here.",
+  description:
+    "Instagram Reels, YouTube vlogs, creative projects, and everyday moments from zchencha.",
+  tagline: "Moments in motion",
+  heroLine: "in motion",
+  heroKicker: ["Vlogs", "Stories"],
+  sections: {
+    about: { lead: "Everyday life,", title: "a little closer." },
+    videos: {
+      lead: "Stories to",
+      title: "come back to.",
+      description:
+        "Small windows into the days, ideas, and details worth sharing.",
+    },
+    projects: {
+      lead: "Ideas made",
+      title: "into something.",
+      description: "Sample projects, experiments, and work in progress.",
+    },
+    gallery: {
+      lead: "Collected",
+      title: "along the way.",
+      description: "Portraits, workday light, and a study in color.",
+    },
+    contact: {
+      lead: "Let’s make",
+      title: "a good story.",
+      description:
+        "For sample collaborations, conversations, or a simple hello.",
+      notice: "Sample contact details",
+    },
+  },
+  timeZone: "America/New_York",
+  timeLabel: "New York",
+  sampleNotice: "Sample portfolio",
   bioTodo:
     "TODO(zchencha): replace this sample bio with a short introduction in your own words.",
-  instagram: socials[0].href,
-  youtube: socials[2].href,
-  youtubeChannel: socials[2].href,
   email: "hello@example.com", // TODO(zchencha): replace with your contact email.
   stats: [
     { value: 120, suffix: "+", label: "sample reels" },
@@ -63,22 +118,22 @@ export const site = {
     gallery: [
       {
         src: "/images/wavy-haired-studio-portrait.jpg",
-        alt: "Studio portrait with wavy hair",
+        alt: "Studio portrait of zchencha with wavy hair",
         shape: "portrait",
       },
       {
         src: "/images/neon-biomedical-waveforms.jpg",
-        alt: "Neon waveforms against a dark background",
+        alt: "Neon biomedical waveforms glowing against a dark background",
         shape: "wide",
       },
       {
         src: "/images/confident-studio-portrait.jpg",
-        alt: "Studio portrait in a navy blazer",
+        alt: "Studio portrait of zchencha in a navy blazer",
         shape: "portrait",
       },
       {
         src: "/images/thoughtful-workday-window.jpg",
-        alt: "A quiet workday beside a window",
+        alt: "A thoughtful workday by the window",
         shape: "wide",
       },
     ],
@@ -87,16 +142,16 @@ export const site = {
 
 export const projects = [
   {
-    slug: "field-notes",
+    slug: "sample-project-one",
     study:
-      "The sample edit follows a window through three changes of light. Each cut returns to the same desk, giving small movements room to register.",
-    name: "Field Notes",
+      "The opening crop hides the edge of the studio. Each successive frame reveals more of the setup until the final portrait shows how the scene was made.",
+    name: "The Open Frame",
     description:
-      "A sample visual diary about noticing the details in an ordinary day.",
-    image: "/images/thoughtful-workday-window.jpg",
+      "A sample short-form series about the process behind a picture.",
+    image: "/images/confident-studio-portrait.jpg",
   },
   {
-    slug: "after-hours",
+    slug: "sample-project-two",
     study:
       "One light and a fixed camera set the limits of this studio exercise. The sequence alternates close portraits with the pauses between takes.",
     name: "After Hours",
@@ -105,21 +160,21 @@ export const projects = [
     image: "/images/wavy-haired-studio-portrait.jpg",
   },
   {
-    slug: "signal-study",
+    slug: "sample-project-three",
+    study:
+      "The sample edit follows a window through three changes of light. Each cut returns to the same desk, giving small movements room to register.",
+    name: "Field Notes",
+    description:
+      "A sample visual diary about noticing the details in an ordinary day.",
+    image: "/images/thoughtful-workday-window.jpg",
+  },
+  {
+    slug: "sample-project-four",
     study:
       "The edit treats each waveform as a score. Long holds establish the rhythm before shorter cuts pick out the brightest peaks.",
     name: "Signal Study",
     description: "A sample experiment in color, rhythm, and moving image.",
     image: "/images/neon-biomedical-waveforms.jpg",
-  },
-  {
-    slug: "the-open-frame",
-    study:
-      "The opening crop hides the edge of the studio. Each successive frame reveals more of the setup until the final portrait shows how the scene was made.",
-    name: "The Open Frame",
-    description:
-      "A sample short-form series about the process behind a picture.",
-    image: "/images/confident-studio-portrait.jpg",
   },
 ].map((project) => ({ ...project, href: `/work/${project.slug}` }));
 
@@ -127,7 +182,7 @@ export const videos = [
   {
     id: "sample-video-1",
     title: "A Day in the Studio",
-    date: "Sample video",
+    date: "2026-01-09",
     description:
       "A short sample film about the small rituals around a creative day.",
     image: "/images/confident-studio-portrait.jpg",
@@ -137,7 +192,7 @@ export const videos = [
   {
     id: "sample-video-2",
     title: "Making Something New",
-    date: "Sample video",
+    date: "2026-01-16",
     description:
       "A sample reel following an idea from first note to finished frame.",
     image: "/images/neon-biomedical-waveforms.jpg",
@@ -147,7 +202,7 @@ export const videos = [
   {
     id: "sample-video-3",
     title: "Notes from the Week",
-    date: "Sample video",
+    date: "2026-01-23",
     description:
       "A weekly collection of scenes, thoughts, and things worth keeping.",
     image: "/images/thoughtful-workday-window.jpg",
@@ -157,7 +212,7 @@ export const videos = [
   {
     id: "sample-video-4",
     title: "Light in the Room",
-    date: "Sample video",
+    date: "2026-01-30",
     description:
       "A sample portrait reel built around one changing beam of light.",
     image: "/images/wavy-haired-studio-portrait.jpg",
@@ -167,7 +222,7 @@ export const videos = [
   {
     id: "sample-video-5",
     title: "A Frame to Remember",
-    date: "Sample video",
+    date: "2026-02-06",
     description:
       "A short sample story about finding an image in an everyday moment.",
     image: "/images/confident-studio-portrait.jpg",
@@ -175,3 +230,8 @@ export const videos = [
     duration: "06:18",
   },
 ];
+
+export function imageAlt(src: string) {
+  const image = site.images.gallery.find((entry) => entry.src === src);
+  return image?.alt ?? "Sample portfolio still";
+}
