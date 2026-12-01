@@ -1,0 +1,56 @@
+html[data-theme="brutalist"] {
+  color-scheme: light;
+  --black: #f2f2ee;
+  --surface: #e4e4de;
+  --surface-2: #e4e4de;
+  --white: #0a0a0a;
+  --muted: #45453f;
+  --muted-base: #45453f;
+  --header-ink: #f2f2eef5;
+  --line: #0a0a0a;
+  --strong-line: #0a0a0a;
+  --control-line: #0a0a0a;
+  --orange: #ffe500;
+  --accent-2: #ff3b00;
+  --focus-ring: #0a0a0a;
+  --font-display: var(--f-archivo);
+  --font-serif: var(--f-archivo);
+  --font-body: var(--f-plex-mono);
+  --font-label: var(--f-plex-mono);
+  --display-tracking: -.04em;
+  --display-weight: 900;
+  --display-case: uppercase;
+  --border-w: 2px;
+  --radius-m: 0px;
+  --radius-l: 0px;
+  --radius-round: 0px;
+  --radius-pill: 0px;
+  --radius-sheet: 0px;
+  --radius-preview: 0px;
+  --grain-opacity: 0;
+
+  & body::after {
+    content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: repeating-linear-gradient(90deg, #0a0a0a19 0 1px, transparent 1px calc(100% / 12));
+  }
+  & body { font-size: 15px; line-height: 1.55; }
+  & .hero-title { font-variation-settings: "wdth" 114; font-size: clamp(44px, 12vw, 220px); line-height: .86; }
+  & .ghost { font-style: normal; font-weight: 800; }
+  & .hero-visual { border: 2px solid var(--white); box-shadow: 8px 8px var(--orange); }
+  & :is(.eyebrow, .project-number, .section-count span, .hero-cta span, .nav-contact, .social-directory a):not(:hover) { color: var(--white); }
+  & a:hover { color: inherit; }
+  & .marquee { color: var(--white); background: var(--orange); border-block: 2px solid var(--white); }
+  & .marquee-track { font-family: var(--font-display), sans-serif; font-weight: 900; text-transform: uppercase; }
+  & .video-thumb, & .gallery-item { border: 2px solid var(--white); }
+  & .project-row:is(:hover, :focus-visible) { background: var(--white); color: var(--black); }
+  & .project-row:is(:hover, :focus-visible) :is(.project-description, .project-number) { color: var(--black); }
+  & .button, & .button-orange {
+    color: var(--white); background: var(--orange); border: 2px solid var(--white);
+    box-shadow: 4px 4px var(--white); transition: transform .08s linear;
+  }
+  & .button:hover { color: var(--white); transform: translate(2px, 2px); box-shadow: 2px 2px var(--white); }
+  & .button:active { transform: translate(4px, 4px); box-shadow: none; }
+  & .custom-cursor { width: 14px; height: 14px; border: 0; border-radius: 0; background: var(--white); mix-blend-mode: difference; }
+  & .custom-cursor.cursor-active { mix-blend-mode: normal; background: var(--orange); color: var(--white); }
+  & .cursor-dot { display: none; }
+}

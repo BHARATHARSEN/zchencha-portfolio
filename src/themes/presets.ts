@@ -65,6 +65,17 @@ export const MOTION_PRESETS: Record<ThemeId, MotionPreset> = {
     route: { kind: "film-burn", out: .36, in: .3, ease: "power2.in" },
     cursor: { kind: "film-dot", ringLag: .5, dotLag: .2 },
   },
-  brutalist: cinematic,
+  brutalist: {
+    ...cinematic,
+    lenis: { ...cinematic.lenis, lerp: .14, wheelMultiplier: 1.2 },
+    ease: { ...cinematic.ease, out: "expo.out", reveal: "steps(1)", spring: { stiffness: 620, damping: 48 } },
+    dur: { reveal: .08, stagger: .06, hover: .08 },
+    hero: "slab-drop", heroPinEnd: "+=110%", marquee: { seconds: 16, skewMax: 0, dir: 1, style: "slab" },
+    aboutWords: "highlight", reels: { cardTilt: 0, cardScale: [1, 1], progress: "counter" },
+    gallery: { scatter: 1, rotateMax: 0, ease: "power4.inOut", stagger: 0 },
+    work: "invert-row", reveal: "hard-cut",
+    route: { kind: "hard-cut", out: .18, in: .06, ease: "steps(1)" },
+    cursor: { kind: "square", ringLag: 0, dotLag: 0 },
+  },
   aurora: cinematic,
 };

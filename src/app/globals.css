@@ -3,6 +3,7 @@
 @import "../themes/css/editorial.css";
 @import "../themes/css/neon.css";
 @import "../themes/css/film.css";
+@import "../themes/css/brutalist.css";
 
 :root {
   --accent-2: #ff5b1f;
