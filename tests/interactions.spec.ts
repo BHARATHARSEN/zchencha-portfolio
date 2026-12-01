@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 import { projects, site, socials, videos } from "../src/data/site";
 test("@regression click every card, social profile and section link", async ({
   page,

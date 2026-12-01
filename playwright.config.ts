@@ -1,12 +1,7 @@
-import { defineConfig, devices } from "@playwright/test";
+import { DEFAULT_THEME, THEME_IDS, type ThemeId } from "./src/themes/registry";
+import { defineConfig, devices, type PlaywrightTestOptions, type Project } from "@playwright/test";
 
-export default defineConfig({
-  testDir: "./tests",
-  retries: 0,
-  workers: 3,
-  reporter: "list",
-  use: { baseURL: "http://localhost:3100", trace: "on-first-retry" },
-  projects: [
+const deviceProjects: Project<PlaywrightTestOptions & { theme?: ThemeId }>[] = [
     {
       name: "desktop-chromium",
       use: {
@@ -31,7 +26,23 @@ export default defineConfig({
         reducedMotion: "reduce",
       },
     },
-  ],
+  ];
+
+const projects = deviceProjects.flatMap((device) => THEME_IDS.map((theme) => ({
+  ...device,
+  name: theme === DEFAULT_THEME ? device.name : `${device.name}@${theme}`,
+  use: { ...device.use, theme },
+})));
+
+export default defineConfig({
+  testDir: "./tests",
+  retries: 0,
+  workers: 3,
+  reporter: "list",
+  use: { baseURL: "http://localhost:3100", trace: "on-first-retry" },
+  projects: process.argv.some((arg) => arg === "--project" || arg.startsWith("--project="))
+    ? projects
+    : projects.filter(({ name }) => !name?.includes("@")),
   webServer: {
     command: "npm run build && npm run start -- -p 3100",
     url: "http://localhost:3100",

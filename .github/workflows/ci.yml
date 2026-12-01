@@ -16,5 +16,22 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
+      - run: npm run check:size
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --project=desktop-chromium --project=mobile-chromium --project=reduced-motion --grep-invert @visual
+  themes:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [desktop-chromium, mobile-chromium, reduced-motion]
+        theme: [editorial, neon, film, brutalist, aurora]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --project='${{ matrix.device }}@${{ matrix.theme }}' --grep-invert @visual

@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 test.use({ reducedMotion: "reduce" });
 test("@visual editorial sections and routes", async ({ page }, info) => {
   test.skip(

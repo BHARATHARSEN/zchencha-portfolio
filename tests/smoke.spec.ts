@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 import { navLinks, projects } from "../src/data/site";
 for (const route of ["/", ...projects.map((p) => p.href)]) {
   test("@smoke route " + route, async ({ page }) => {
@@ -40,6 +40,7 @@ for (const route of ["/", ...projects.map((p) => p.href)]) {
 }
 test("@smoke custom 404", async ({ page }) => {
   expect((await page.goto("/missing-frame"))?.status()).toBe(404);
+  await expect(page).toHaveTitle(/Out of frame/);
   await expect(
     page.getByRole("heading", { name: "Out of frame." }),
   ).toBeVisible();
@@ -47,6 +48,7 @@ test("@smoke custom 404", async ({ page }) => {
 
 test("@smoke unknown work slug uses the 404", async ({ page }) => {
   expect((await page.goto("/work/unknown-sample"))?.status()).toBe(404);
+  await expect(page).toHaveTitle(/Out of frame/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Out of frame.",
   );

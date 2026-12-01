@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 import AxeBuilder from "@axe-core/playwright";
 for (const path of ["/", "/work/sample-project-one"]) {
   test("@a11y " + path, async ({ page }) => {

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test("BUG-1 @regression desktop wheel scroll moves the page", async ({
   page,
