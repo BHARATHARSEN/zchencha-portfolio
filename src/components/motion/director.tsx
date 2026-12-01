@@ -12,7 +12,7 @@ import { workVariant } from "./variants/work";
 import { galleryVariant } from "./variants/gallery";
 import { revealVariant, contactVariant } from "./variants/reveal";
 import { useTheme } from "@/themes/context";
-import { MOTION_PRESETS } from "@/themes/presets";
+import { MOTION_PRESETS, registerThemeEases } from "@/themes/presets";
 import { installCustomCursor } from "./custom-cursor";
 
 export function useHomeMotion({
@@ -126,8 +126,11 @@ export function useHomeMotion({
             },
           );
 
-          const enterHero = contextSafe(() => enterHeroVariant(ctx));
+          const enterHero = contextSafe(() => {
+            if (!themeVersion) enterHeroVariant(ctx);
+          });
 
+          let cleanupAbout: (() => void) | undefined;
           const setupText = contextSafe(() => {
             if (listeners.signal.aborted) return;
             if (!select(".intro-curtain").hidden)
@@ -137,7 +140,7 @@ export function useHomeMotion({
               });
             else enterHero();
 
-            aboutVariant(ctx);
+            cleanupAbout = aboutVariant(ctx);
             contactVariant(ctx);
             ScrollTrigger.refresh();
             void heroImage
@@ -152,9 +155,11 @@ export function useHomeMotion({
           revealVariant(ctx);
           if (themeVersion) setupText();
           else void document.fonts.ready.then(() => setupText());
+          if (preset.hero !== "expand") void registerThemeEases();
           return () => {
             delete page.dataset.motionReady;
             listeners.abort();
+            cleanupAbout?.();
             live.disconnect();
             speedReset.kill();
             cursor?.remove();

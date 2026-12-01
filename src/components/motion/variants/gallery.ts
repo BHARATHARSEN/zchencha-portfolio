@@ -7,6 +7,16 @@ export function galleryVariant({ select, all, desktop, preset, calm }: VariantCo
   const galleryGrid = select(".gallery-grid");
   const galleryItems = all(".gallery-item");
   if (desktop) {
+    const custom = preset.hero !== "expand" || calm;
+    if (custom) {
+      const distance = preset.gallery.scatter * (calm ? .4 : 1);
+      const angle = preset.gallery.rotateMax * (calm ? .4 : 1);
+      galleryItems.forEach((item, index) => {
+        item.style.setProperty("--scatter-x", `${[100, 8, -100, -8][index] * distance}%`);
+        item.style.setProperty("--scatter-y", `${[6, 35, 2, -35][index] * distance}%`);
+        item.style.setProperty("--scatter-angle", `${[-1, .55, .78, -.44][index] * angle}deg`);
+      });
+    }
     galleryGrid.classList.add("gallery-scattered");
     const initial = Flip.getState(galleryItems);
     galleryGrid.classList.remove("gallery-scattered");

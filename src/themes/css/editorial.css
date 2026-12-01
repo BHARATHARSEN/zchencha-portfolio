@@ -1,0 +1,59 @@
+html[data-theme="editorial"] {
+  color-scheme: light;
+  --black: #f4f1ea;
+  --surface: #eae5da;
+  --surface-2: #eee9df;
+  --white: #151413;
+  --muted: #5c5850;
+  --muted-base: #5c5850;
+  --header-ink: #f4f1eaf5;
+  --line: #15141324;
+  --strong-line: #15141365;
+  --control-line: #15141365;
+  --orange: #9e1b32;
+  --accent-2: #1f3a5f;
+  --font-display: var(--f-fraunces);
+  --font-serif: var(--f-fraunces);
+  --font-body: var(--f-instrument-sans);
+  --font-label: var(--f-instrument-sans);
+  --display-weight: 300;
+  --display-tracking: -.035em;
+  --grain-opacity: .025;
+  --grain-blend: multiply;
+  --radius-l: 0px;
+  --radius-pill: 0px;
+  --radius-sheet: 0px;
+  --photo-matte: #eae5da;
+
+  & :is(.eyebrow, .section-count, .hero-kicker, .theme-panel legend) {
+    font-variant-caps: all-small-caps;
+    letter-spacing: .06em;
+  }
+  & .ghost { font-weight: 400; }
+  & .marquee { color: var(--white); border-block: 1px solid var(--line); }
+  & .marquee-track { font-family: var(--font-serif), serif; font-style: italic; }
+  & .video-thumb { border: 1px solid var(--line); }
+  & .button-orange { background: var(--white); color: var(--black); }
+  & .button:active { transform: scale(.98); }
+  & .footer-mark { font-style: italic; }
+  & .cursor-dot { width: 8px; height: 8px; }
+  & .custom-cursor:not(.cursor-active) { visibility: hidden; }
+  & .custom-cursor.cursor-active { font: italic 13px var(--font-serif), serif; }
+  @media (min-width: 1024px) {
+    & .hero-layout { grid-template-columns: 7fr 5fr; }
+    & .hero-visual { height: auto; min-height: 0; aspect-ratio: 4 / 5; }
+    & .project-preview { clip-path: inset(0 100% 0 0); transition: clip-path .5s cubic-bezier(.16, 1, .3, 1); }
+    & .project-row:is(:hover, :focus-visible) .project-preview { clip-path: inset(0); }
+    & .project-row:is(:hover, :focus-visible) .project-name { transform: translateX(12px); }
+  }
+  @media (min-width: 1280px) {
+    & body::after {
+      content: "";
+      position: fixed;
+      inset: 0 48px;
+      z-index: 1;
+      pointer-events: none;
+      background: repeating-linear-gradient(90deg, #1514130a 0 1px, transparent 1px calc(100% / 3));
+    }
+  }
+}

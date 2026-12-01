@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useLayoutEffect, useRef, useState } from "react";
+import { registerThemeEases } from "./presets";
 import { flushSync } from "react-dom";
 import { DEFAULT_THEME, isTheme, type Intensity, type ThemeId } from "./registry";
 
@@ -47,13 +48,18 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const request = useRef(0);
   const fade = useRef<HTMLDivElement>(null);
   const animation = useRef<Animation | undefined>(undefined);
-  const [theme, updateTheme] = useState(readTheme);
-  const [intensity, updateIntensity] = useState(readIntensity);
+  const [storedTheme, updateTheme] = useState(readTheme);
+  const [storedIntensity, updateIntensity] = useState(readIntensity);
+  const [hydrated, setHydrated] = useState(false);
+  const theme = hydrated ? storedTheme : DEFAULT_THEME;
+  const intensity = hydrated ? storedIntensity : "full";
+  const restoreScroll = useRef<(() => void) | undefined>(undefined);
   const [themeVersion, updateVersion] = useState(0);
 
   useLayoutEffect(() => {
     updateTheme(readTheme());
     updateIntensity(readIntensity());
+    setHydrated(true);
   }, []);
 
   async function setTheme(value: ThemeId) {
@@ -69,28 +75,26 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       await entering.finished.catch(() => {});
       if (sequence !== request.current) return;
     }
-    if (value === oldTheme) return;
-    const restore = switchScroll.current?.();
+    if (value === oldTheme && value === theme) return;
+    restoreScroll.current ??= switchScroll.current?.();
     persist("theme", "theme", value);
     // Resolve styles before asking the FontFaceSet for fonts used by this theme.
-    getComputedStyle(document.body).fontFamily;
+    document.body.getBoundingClientRect();
     if (!reduce) {
       let deadline: ReturnType<typeof setTimeout> | undefined;
       await Promise.race([
-        document.fonts.ready,
+        Promise.all([document.fonts.ready, value === DEFAULT_THEME ? null : registerThemeEases()]),
         new Promise((resolve) => { deadline = setTimeout(resolve, 800); }),
       ]);
       clearTimeout(deadline);
     }
-    if (sequence !== request.current) {
-      restore?.();
-      return;
-    }
+    if (sequence !== request.current) return;
     flushSync(() => {
       updateTheme(value);
       updateVersion((version) => version + 1);
     });
-    restore?.();
+    restoreScroll.current?.();
+    restoreScroll.current = undefined;
     if (overlay && !reduce) {
       animation.current?.cancel();
       animation.current = overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110 });

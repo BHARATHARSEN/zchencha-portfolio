@@ -1,13 +1,15 @@
 import gsap from "gsap";
-import { CustomEase } from "gsap/CustomEase";
 import type { ThemeId } from "./registry";
 import type { MotionPreset } from "./types";
 
+let registration: Promise<void> | undefined;
 export function registerThemeEases() {
-  gsap.registerPlugin(CustomEase);
-  CustomEase.create("zc-cine", "M0,0 C0.16,1 0.3,1 1,1");
-  CustomEase.create("zc-snap", "M0,0 C0.7,0 0.2,1 1,1");
-  CustomEase.create("zc-film", "M0,0 C0.45,0.05 0.25,1 1,1");
+  return registration ??= import("gsap/CustomEase").then(({ CustomEase }) => {
+    gsap.registerPlugin(CustomEase);
+    CustomEase.create("zc-cine", "M0,0 C0.16,1 0.3,1 1,1");
+    CustomEase.create("zc-snap", "M0,0 C0.7,0 0.2,1 1,1");
+    CustomEase.create("zc-film", "M0,0 C0.45,0.05 0.25,1 1,1");
+  });
 }
 
 const cinematic: MotionPreset = {
@@ -27,7 +29,18 @@ const cinematic: MotionPreset = {
 
 export const MOTION_PRESETS: Record<ThemeId, MotionPreset> = {
   cinematic,
-  editorial: cinematic,
+  editorial: {
+    ...cinematic,
+    lenis: { ...cinematic.lenis, lerp: .1 },
+    ease: { ...cinematic.ease, out: "zc-cine", reveal: "power3.out", spring: { stiffness: 310, damping: 34 } },
+    dur: { reveal: .8, stagger: .04, hover: .5 },
+    hero: "split-gate", marquee: { seconds: 40, skewMax: 0, dir: -1, style: "rule" },
+    aboutWords: "ink", reels: { cardTilt: 0, cardScale: [.96, 1], progress: "counter" },
+    gallery: { scatter: .6, rotateMax: 2, ease: "power3.inOut", stagger: .05 },
+    work: "clip-reveal", reveal: "fade-up",
+    route: { kind: "column-wipe", out: .32, in: .32, ease: "power3.inOut" },
+    cursor: { kind: "serif-dot", ringLag: .15, dotLag: .15 },
+  },
   neon: cinematic,
   film: cinematic,
   brutalist: cinematic,

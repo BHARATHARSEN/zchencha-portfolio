@@ -5,7 +5,23 @@ import { relativePin, type VariantContext } from "./shared";
 export function heroVariant({ select, all, desktop, pointer, options, preset, calm }: VariantContext) {
   const hero = select(".hero");
   const heroImage = select<HTMLImageElement>(".hero-image img");
-  if (desktop) {
+  const factor = calm ? .4 : 1;
+  if (desktop && preset.hero !== "expand") {
+    const tl = gsap.timeline({ scrollTrigger: { trigger: hero, ...relativePin(preset.heroPinEnd, 4) } });
+    if (preset.hero === "split-gate") {
+      tl.fromTo(".hero-visual", { clipPath: `inset(${8 * factor}%)` }, { clipPath: "inset(0%)" }, 0)
+        .fromTo(".hero-image", { scale: 1 + .12 * factor }, { scale: 1 }, 0)
+        .to(".hero-title", { y: () => -.12 * innerHeight * factor }, 0);
+    } else if (preset.hero === "slab-drop") {
+      tl.fromTo(".hero-image", { yPercent: -6 * factor }, { yPercent: 6 * factor, ease: "steps(3)" });
+    } else {
+      const start = preset.hero === "film-gate" ? -.14 : preset.hero === "bloom" ? -.08 : 0;
+      tl.fromTo(".hero-image", { scale: 1 + start * factor }, {
+        scale: preset.hero === "glitch-in" ? 1 + .06 * factor : 1, ease: "none",
+      });
+    }
+  }
+  if (desktop && preset.hero === "expand") {
     const heroTimeline = gsap.timeline({
       scrollTrigger: { trigger: hero, ...relativePin(preset.heroPinEnd, 4) },
     });
@@ -110,8 +126,23 @@ export function heroVariant({ select, all, desktop, pointer, options, preset, ca
     }
 }
 
-export function enterHeroVariant({ select, desktop, calm }: VariantContext) {
+export function enterHeroVariant({ select, all, desktop, calm, preset, options }: VariantContext) {
   if (scrollY >= innerHeight || location.hash) return;
+  if (preset.hero !== "expand") {
+    const titles = all(".hero-title-line");
+    if (preset.hero === "glitch-in" && !calm) {
+      void import("./neon-scramble").then(({ scramble }) => {
+        if (!options.signal?.aborted) scramble(titles, options.signal);
+      });
+    } else {
+      const from = preset.hero === "slab-drop" ? -110 : preset.hero === "bloom" ? 40 : 16;
+      gsap.fromTo(titles, { y: from * (calm ? .4 : 1), opacity: 0 }, {
+        y: 0, opacity: 1, duration: preset.hero === "slab-drop" ? .55 : 1.1,
+        stagger: preset.dur.stagger, ease: preset.ease.out,
+      });
+    }
+    return;
+  }
   if (desktop && !calm) {
     const split = SplitText.create(select(".hero-title-line"), {
       type: "chars",
