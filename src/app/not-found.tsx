@@ -1,4 +1,7 @@
 import { TransitionLink } from "@/components/motion/transition-link";
+
+export const metadata = { title: "Out of frame — zchencha", robots: { index: false } };
+
 export default function NotFound() {
   return (
     <main id="main" tabIndex={-1} className="case wrap">
