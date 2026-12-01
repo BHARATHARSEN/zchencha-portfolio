@@ -15,3 +15,9 @@ Reduced motion uses native scrolling, a static gallery, and visible content in d
 ## Verification
 
 Playwright runs against a production build in Chromium and WebKit, including mobile and reduced-motion projects. macOS Chromium baselines cover the home sections, a case study and the 404. CI checks behavior and accessibility on Linux. The repository keeps the default Next Image optimizer for `next start` and Vercel. When building for a host that serves only files, set `output: "export"` and `images: { unoptimized: true }` in the Next configuration.
+
+## Theme state
+
+An inline script in the root layout applies URL or stored preferences before hydration. ThemeProvider keeps the picker and director in sync with the document’s theme attributes. The provider holds the active section and scroll offset during a change. After fonts settle, the director reverts its GSAP context, builds the next preset and refreshes ScrollTrigger before restoring the position through the existing Lenis instance.
+
+Cinematic motion remains in the initial load. Other motion implementations and animated graphics load on demand. CSS-only rules and the static theme palette work before JavaScript loads. The desktop sidebar and mobile sheet share a native modal with keyboard handling and scroll locking. See [Site themes](THEMES.md).
