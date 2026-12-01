@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { ThemeImage } from "@/data/theme-image";
 import { imageAlt, site, socials } from "@/data/site";
 import { Arrow } from "../ui/arrow";
 
@@ -45,8 +45,8 @@ export function About() {
           </div>
         </div>
         <figure className="about-photo">
-          <Image
-            src={site.images.about}
+          <ThemeImage
+            slot="about"
             alt={imageAlt(site.images.about)}
             fill
             sizes="(max-width: 700px) 85vw, 27vw"

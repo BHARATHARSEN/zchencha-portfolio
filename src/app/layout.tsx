@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { resolveImage } from "@/data/theme-images";
 import { site } from "@/data/site";
 import { SkipLink } from "@/components/layout/skip-link";
 import { Grain } from "@/components/layout/grain";
@@ -12,7 +13,7 @@ import { fontClasses } from "@/themes/fonts";
 
 const title = `${site.name} — ${site.tagline}`;
 const preview = {
-  url: "/og.jpg",
+  url: resolveImage("cinematic", "og"),
   width: 1200,
   height: 630,
   alt: "zchencha, studio portrait and wordmark",

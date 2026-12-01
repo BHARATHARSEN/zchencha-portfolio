@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { ThemeImage } from "@/data/theme-image";
 import { imageAlt, site } from "@/data/site";
 export function Hero() {
   return (
@@ -36,8 +36,8 @@ export function Hero() {
         </div>
         <figure className="hero-visual">
           <div className="hero-image">
-            <Image
-              src={site.images.hero}
+            <ThemeImage
+              slot="hero"
               alt={imageAlt(site.images.hero)}
               fill
               priority

@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
-import Image from "next/image";
+import { ThemeImage } from "@/data/theme-image";
+import type { ImageSlot } from "@/data/theme-images";
 import { Dialog } from "../ui/dialog";
 import { Button } from "../ui/button";
 import { site } from "@/data/site";
@@ -44,8 +45,8 @@ export function Gallery() {
                   setGalleryIndex(index);
                 }}
               >
-                <Image
-                  src={image.src}
+                <ThemeImage
+                  slot={`gallery-${index + 1}` as ImageSlot}
                   alt={image.alt}
                   fill
                   sizes="(max-width: 700px) 90vw, 45vw"
@@ -99,9 +100,9 @@ export function Gallery() {
           ←
         </button>
         {galleryIndex !== null && (
-          <Image
+          <ThemeImage
             className="lightbox-image"
-            src={site.images.gallery[galleryIndex].src}
+            slot={`gallery-${galleryIndex + 1}` as ImageSlot}
             alt={site.images.gallery[galleryIndex].alt}
             fill
             sizes="90vw"
