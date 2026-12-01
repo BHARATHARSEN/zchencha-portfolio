@@ -38,13 +38,13 @@ To enable stronger deployment gating, add the GitHub Environment `production`, r
 In the Vercel project `zchencha-portfolio` under team `zchencha`:
 
 - Production branch: `main`.
-- Framework preset: Next.js.
-- Build command: `npm run build`; install command: `npm install`.
+- Framework preset: Next.js (set during this MVP setup after the initial deployment exposed the default `Other`/`public` output mismatch).
+- Build command: `npm run build`; install command: `npm install` (set during this MVP setup).
 - Remove the current Ignored Build Step command `exit 0`; it skips every build. Use no ignored-build command, or use a command that skips only branches other than `feature/test`, `feature/uat`, and `main`.
-- Assign `test.zchencha.com` to the `feature/test` branch and `uat.zchencha.com` to `feature/uat` using Vercel branch domain settings. Keep `zchencha.com` on production only.
+- Assign `test.zchencha.com` to the `feature/test` branch and `uat.zchencha.com` to `feature/uat` using Vercel branch domain settings. Keep `zchencha.com` on production only. If the Vercel plan cannot associate a custom domain with a non-production branch, use the immutable deployment URL or Vercel branch alias for review until branch domains are enabled.
 - Do not add secrets or production-only environment variables for this static MVP.
 
-Branch domains and deployment protection are Vercel project settings. Verify each alias against a successful deployment before sharing it. Avoid manually promoting a test or UAT deployment to production; production must be built from approved `main`.
+Branch domains and deployment protection are Vercel project settings. Verify each alias against a successful deployment before sharing it. The first build's commit ref was `feature/test` but its API `target` was reported as `production`; the Next.js framework setting was corrected afterward. Confirm Vercel's project Git/deployment settings and branch domain mapping in its dashboard before attaching `test.zchencha.com`. Avoid manually promoting a test or UAT deployment to production; production must be built from approved `main`.
 
 ## Current session boundary
 
