@@ -1,40 +1,17 @@
 # Architecture
 
-## Design direction
+Next.js 15 and React 19 prerender the home page, the custom 404 and four case studies. The work route reads the sample slugs from `src/data/site.ts` in `generateStaticParams`. That file also holds the biography, sample statistics, credits, video details, image roles and six social destinations. Reels and vlogs open native dialogs with a profile link. The gallery dialog adds arrow-key navigation and restores focus to its trigger.
 
-The portfolio is a static, single-page creator site adapted from the MIT-licensed [Sarang Next.js cinematic portfolio](https://github.com/5araang/Nextjs-cinematic-portfolio). It carries over the template's cinematic dark canvas, oversized outlined serif type, orange accent, fine grain, large portrait framing, fixed navigation, and expressive scroll motion. The words, sections, image selection, and visual identity are tailored to zchencha. The original author's branding, avatar, developer/Shopify content, blog, seasonal assets, and backend features are not part of this site. See [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) for the required MIT notice.
+`src/components/portfolio.tsx` composes the home layout and sections. Individual sections own their controls and state. Case studies and the 404 render independently. Geist and Instrument Serif are self-hosted through Next Font. Next Image supplies responsive images from the four approved JPEGs. The hero uses the blazer portrait, About uses the window photograph, and the gallery uses all four photographs. The Open Graph poster is a composition using the same blazer portrait.
 
-## Stack and rendering
+## Browser motion and navigation
 
-- **Next.js 15 App Router** and **React 19** render a static portfolio route with metadata.
-- **TypeScript** types the React application and content.
-- **Tailwind CSS v4** remains available in the project; the portfolio's cinematic system uses authored CSS tokens and section styles.
-- **GSAP 3 + ScrollTrigger** handle hero entrance, scroll-linked portrait/copy parallax, section reveals, transitions, magnetic links, custom pointer, and subtle card tilt.
-- **Lenis** provides smooth scrolling and fragment links. It is initialized only when reduced motion is not requested.
-- No database, API routes, server actions, analytics, CMS, email provider, or environment variables are needed. There is no Three.js/WebGL runtime.
+The root MotionProvider creates one Lenis instance on `prefers-reduced-motion: no-preference` and drives its clock from the GSAP ticker. Its scroll callback updates ScrollTrigger, and anchor navigation resolves pinned sections to their trigger start. Project links remain ordinary anchors until hydration. The client route transition closes a curtain, loads the target and opens the curtain. New routes start at the top or their requested section. History navigation clears any in-flight curtain.
 
-The page is composed in `src/components/portfolio.tsx`. `src/data/site.ts` is the single source of truth for sample identity, bio, social links, contact email, projects, videos, and image paths. Keep the `isSample` flag, `TODO(zchencha)` markers, and sample data until zchencha supplies launch content.
+The home motion director scopes GSAP to the home tree. Desktop pins the hero, about stage, reel rail and gallery. Motion preferences and breakpoint changes revert that context before new setup. The director refreshes after fonts and the hero image decode. Small Motion interactions load their animation features on demand. The loader only runs on the first home visit in a tab.
 
-## Motion and accessibility
+Reduced motion uses native scrolling, a static gallery, and visible content in document flow. The reel viewport uses native scroll snap when it is unpinned. The mobile menu traps focus and locks scrolling until it closes. Email copy feedback uses a live region.
 
-`prefers-reduced-motion: reduce` is honored in both CSS and JavaScript. In that mode, Lenis is not created; ScrollTrigger timelines, parallax/scrub, section wipes/reveals, the custom cursor, magnetic buttons, and card tilt are not initialized. Native browser scrolling and static content remain available. Links use semantic anchors, visible keyboard focus, descriptive image alt text, and stable image frames with explicit responsive `sizes`; the hero portrait is prioritized to reduce layout shift.
+## Verification
 
-## Sections and image roles
-
-- **Hero:** `confident-studio-portrait.jpg`, a portrait parallax, oversized typography, and introductory links.
-- **About:** `thoughtful-workday-window.jpg` and the sample bio.
-- **Videos:** three local sample thumbnail SVGs and sample video content.
-- **Projects:** sample project rows.
-- **Gallery:** all four entries configured in `site.images.gallery` (including the two portraits, window photo, and neon waveform art).
-- **Contact:** sample email and social profiles, all editable in `src/data/site.ts`.
-
-## Folder layout
-
-```text
-src/
-  app/                 App Router page, metadata, and global design system
-  components/          Static page composition and motion initialization
-  data/site.ts         Single source of truth for sample copy and media
-public/images/         Supplied photography and local sample video art
-docs/                  Architecture and deployment policy
-```
+Playwright runs against a production build in Chromium and WebKit, including mobile and reduced-motion projects. macOS Chromium baselines cover the home sections, a case study and the 404. CI checks behavior and accessibility on Linux. The repository keeps the default Next Image optimizer for `next start` and Vercel. When building for a host that serves only files, set `output: "export"` and `images: { unoptimized: true }` in the Next configuration.
