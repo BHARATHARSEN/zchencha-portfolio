@@ -80,8 +80,8 @@ export function Portfolio() {
         <div className="wrap">
           <div className="section-heading"><Reveal><div className="section-label"><span>02</span> YouTube</div><h2>Recent <em>videos.</em></h2></Reveal><Reveal delay={0.1}><p>Vlogs and moments from the channel, What’s your plan bro.</p></Reveal></div>
           <motion.div className="video-grid" variants={stagger} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.12 }}>
-            {videos.map((video) => <motion.a className="video-card" variants={rise} key={video.id} href={`https://www.youtube.com/watch?v=${video.id}`} target="_blank" rel="noreferrer">
-              <div className="video-thumb"><Image src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`} alt={`Thumbnail for ${video.title}`} fill sizes="(max-width: 700px) 90vw, 31vw" /><span className="play-button">▶</span></div>
+            {videos.map((video) => <motion.a className="video-card" variants={rise} key={video.id} href={video.href}>
+              <div className="video-thumb"><Image src={video.thumbnail} alt={`Sample thumbnail for ${video.title}`} fill sizes="(max-width: 700px) 90vw, 31vw" /><span className="play-button">▶</span></div>
               <div className="video-meta"><div><span className="kicker">{video.date}</span><h3>{video.title}</h3>{video.description && <p>{video.description}</p>}</div><span className="round-arrow"><Arrow diagonal /></span></div>
             </motion.a>)}
           </motion.div>

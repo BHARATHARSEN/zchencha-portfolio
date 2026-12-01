@@ -25,7 +25,7 @@ Do not add GSAP, Three.js, or React Three Fiber. Apple's measured iPhone and Mac
 
 ### Content and images
 
-`src/data/site.ts` is the source of truth for the editable short bio and its `TODO(zchencha)` marker, profile/social links, verified YouTube videos, and local image paths. Official YouTube thumbnails use `i.ytimg.com/vi/<id>/hqdefault.jpg`; `next.config.ts` allows only that hostname and video path. The four supplied images are converted to optimized, metadata-stripped JPEGs under `public/images/`: the navy portrait leads the hero, the window portrait appears in About, and all four appear in the gallery. Reuse the image-path data in `site.images` when changing image placement. Instagram currently links to the profile only because no public reel URLs were retrieved.
+`src/data/site.ts` is the single source of truth for sample bio, project, video, social, and contact content. It exports `isSample = true` and marks editable sample fields with `TODO(zchencha)` comments. Video thumbnails are local SVG placeholders under `public/images/samples/`; replace sample titles, descriptions, links, and thumbnails before launch. The four supplied images remain under `public/images/`: the navy portrait leads the hero, the window portrait appears in About, and all four appear in the gallery. Reuse the image-path data in `site.images` when changing image placement.
 
 ## Research notes
 
@@ -55,7 +55,7 @@ src/
   components/
     portfolio.tsx      One-page sections, Motion reveals, and Lenis setup
   data/
-    site.ts            Profile, bio TODO, social links, videos, and image paths
+    site.ts            Sample profile, bio TODO, projects, videos, social links, and image paths
 public/images/         Optimized local portfolio photography and gallery art
 docs/
   ARCHITECTURE.md      Stack rationale and reference research
