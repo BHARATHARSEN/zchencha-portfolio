@@ -37,4 +37,4 @@ Licensed MIT components are subject to the permission and warranty terms above.
 
 - [React Bits LetterGlitch](https://reactbits.dev/r/LetterGlitch-TS-TW), MIT with Commons Clause. The theme adapts the changing character grid into a small Canvas 2D layer. The adaptation uses a 30 fps GSAP ticker, a 1.5 DPR cap and a static frame for reduced motion. It omits the upstream WebGL pipeline, pointer interaction and full-screen effects.
 - [GSAP CustomEase and ScrambleText](https://gsap.com/docs/v3/Plugins/), GSAP Standard License. Theme motion supplies local ease paths and uses a limited set of scramble glyphs for Neon.
-- Fraunces, Instrument Sans, Unbounded, JetBrains Mono, Cormorant Garamond, IBM Plex Mono, Archivo and Sora use the SIL Open Font License 1.1 and are self-hosted through Next Font.
+- Fraunces, Instrument Sans, Unbounded, JetBrains Mono, Cormorant Garamond, IBM Plex Mono, Archivo and Sora use the SIL Open Font License 1.1 and are self-hosted through Next Font. The Latin WOFF2 files came from Google Fonts. Copyright and license notices are included with each typeface in `src/themes/fonts/`.

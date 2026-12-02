@@ -1,88 +1,204 @@
-import {
-  Geist,
-  Instrument_Serif,
-  Fraunces,
-  Instrument_Sans,
-  Unbounded,
-  JetBrains_Mono,
-  Cormorant_Garamond,
-  IBM_Plex_Mono,
-  Archivo,
-  Sora,
-} from "next/font/google";
+import localFont from "next/font/local";
+import "./fonts/fallbacks.css";
 
-const sans = Geist({
-  subsets: ["latin"],
+const sans = localFont({
+  src: [
+    {
+      path: "./fonts/geist/latin-normal-100-900.woff2",
+      weight: "100 900",
+      style: "normal",
+    },
+  ],
   variable: "--display",
   preload: true,
-});
-const serif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: "italic",
-  variable: "--editorial",
-  preload: true,
+  display: "swap",
+  adjustFontFallback: false,
+  fallback: ["Geist Fallback"],
 });
 
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  weight: "variable",
-  axes: ["opsz", "SOFT"],
-  style: ["normal", "italic"],
+const serif = localFont({
+  src: [
+    {
+      path: "./fonts/instrumentserif/latin-italic-400.woff2",
+      weight: "400",
+      style: "italic",
+    },
+  ],
+  variable: "--editorial",
+  preload: true,
+  display: "swap",
+  adjustFontFallback: false,
+  fallback: ["Instrument Serif Fallback"],
+});
+
+const fraunces = localFont({
+  src: [
+    {
+      path: "./fonts/fraunces/latin-italic-100-900.woff2",
+      weight: "100 900",
+      style: "italic",
+    },
+    {
+      path: "./fonts/fraunces/latin-normal-100-900.woff2",
+      weight: "100 900",
+      style: "normal",
+    },
+  ],
   variable: "--f-fraunces",
   preload: false,
   display: "swap",
+  adjustFontFallback: false,
+  fallback: ["Fraunces Fallback"],
 });
-const instrument = Instrument_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+
+const instrument = localFont({
+  src: [
+    {
+      path: "./fonts/instrumentsans/latin-normal-400.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "./fonts/instrumentsans/latin-normal-400.woff2",
+      weight: "500",
+      style: "normal",
+    },
+  ],
   variable: "--f-instrument-sans",
   preload: false,
   display: "swap",
+  adjustFontFallback: false,
+  fallback: ["Instrument Sans Fallback"],
 });
-const unbounded = Unbounded({
-  subsets: ["latin"],
-  weight: ["500", "800"],
+
+const unbounded = localFont({
+  src: [
+    {
+      path: "./fonts/unbounded/latin-normal-500.woff2",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "./fonts/unbounded/latin-normal-500.woff2",
+      weight: "800",
+      style: "normal",
+    },
+  ],
   variable: "--f-unbounded",
   preload: false,
   display: "swap",
+  adjustFontFallback: false,
+  fallback: ["Unbounded Fallback"],
 });
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "600"],
+
+const jetbrains = localFont({
+  src: [
+    {
+      path: "./fonts/jetbrainsmono/latin-normal-400.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "./fonts/jetbrainsmono/latin-normal-400.woff2",
+      weight: "600",
+      style: "normal",
+    },
+  ],
   variable: "--f-jetbrains",
   preload: false,
   display: "swap",
+  adjustFontFallback: false,
+  fallback: ["JetBrains Mono Fallback"],
 });
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["500", "600"],
-  style: ["normal", "italic"],
+
+const cormorant = localFont({
+  src: [
+    {
+      path: "./fonts/cormorantgaramond/latin-italic-500.woff2",
+      weight: "500",
+      style: "italic",
+    },
+    {
+      path: "./fonts/cormorantgaramond/latin-italic-500.woff2",
+      weight: "600",
+      style: "italic",
+    },
+    {
+      path: "./fonts/cormorantgaramond/latin-normal-500.woff2",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "./fonts/cormorantgaramond/latin-normal-500.woff2",
+      weight: "600",
+      style: "normal",
+    },
+  ],
   variable: "--f-cormorant",
   preload: false,
   display: "swap",
+  adjustFontFallback: false,
+  fallback: ["Cormorant Garamond Fallback"],
 });
-const plex = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+
+const plex = localFont({
+  src: [
+    {
+      path: "./fonts/ibmplexmono/latin-normal-400.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "./fonts/ibmplexmono/latin-normal-500.woff2",
+      weight: "500",
+      style: "normal",
+    },
+  ],
   variable: "--f-plex-mono",
   preload: false,
   display: "swap",
+  adjustFontFallback: false,
+  fallback: ["IBM Plex Mono Fallback"],
 });
-const archivo = Archivo({
-  subsets: ["latin"],
-  weight: "variable",
-  axes: ["wdth"],
+
+const archivo = localFont({
+  src: [
+    {
+      path: "./fonts/archivo/latin-normal-100-900.woff2",
+      weight: "100 900",
+      style: "normal",
+    },
+  ],
   variable: "--f-archivo",
   preload: false,
   display: "swap",
+  adjustFontFallback: false,
+  fallback: ["Archivo Fallback"],
 });
-const sora = Sora({
-  subsets: ["latin"],
-  weight: ["300", "500", "600"],
+
+const sora = localFont({
+  src: [
+    {
+      path: "./fonts/sora/latin-normal-300.woff2",
+      weight: "300",
+      style: "normal",
+    },
+    {
+      path: "./fonts/sora/latin-normal-300.woff2",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "./fonts/sora/latin-normal-300.woff2",
+      weight: "600",
+      style: "normal",
+    },
+  ],
   variable: "--f-sora",
   preload: false,
   display: "swap",
+  adjustFontFallback: false,
+  fallback: ["Sora Fallback"],
 });
 
 export const fontClasses = [
