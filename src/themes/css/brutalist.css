@@ -65,4 +65,8 @@ html[data-theme="brutalist"] {
   }
   & .about-word { position: relative; isolation: isolate; color: var(--white); }
   & .about-highlight { position: absolute; inset: 10% -1px; z-index: -1; background: var(--orange); transform-origin: left; }
+  @media (min-width: 1024px) {
+    & .hero-copy { container-type: inline-size; }
+    & .hero-title { font-size: min(120px, 14cqi); }
+  }
 }

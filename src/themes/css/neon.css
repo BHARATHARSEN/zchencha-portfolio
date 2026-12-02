@@ -62,4 +62,8 @@ html[data-theme="neon"] {
     background: var(--glitch-src) center 35% / cover, var(--glitch-tint);
     background-blend-mode: multiply; mix-blend-mode: screen; opacity: .26;
   }
+  @media (min-width: 1024px) {
+    & .hero-copy { container-type: inline-size; }
+    & .hero-title { font-size: min(116px, 13.2cqi); }
+  }
 }

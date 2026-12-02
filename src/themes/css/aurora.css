@@ -64,4 +64,8 @@ html[data-theme="aurora"] {
     & .hero-layout { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
     & .hero-visual { position: relative; inset: auto; clip-path: none; min-height: 0; max-height: 66svh; }
   }
+  @media (min-width: 1024px) {
+    & .hero-copy { container-type: inline-size; }
+    & .hero-title { font-size: min(164px, 20cqi); }
+  }
 }
