@@ -24,7 +24,6 @@ html[data-theme="film"] {
   --radius-sheet: 12px;
   --sprocket: radial-gradient(ellipse 5px 7px at center, var(--black) 96%, transparent) 0 0 / 18px 20px;
 
-  & .grain-overlay { inset: -12px; }
   @media (min-width: 1024px) { & .theme-panel { border-radius: 14px; } }
   & .hero-visual { border: solid var(--surface-2); border-width: 0 18px; border-radius: 12px; }
   & .hero-visual::before {

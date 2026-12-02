@@ -23,6 +23,7 @@
   --grain-opacity: 0.045;
   --grain-blend: normal;
   --grain-size: 180px;
+  --grain-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
   --curtain-bg: var(--black);
   --focus-ring: var(--orange);
   --selection-bg: Highlight;
@@ -101,7 +102,7 @@ button:focus-visible {
   opacity: var(--grain-opacity);
   mix-blend-mode: var(--grain-blend);
   background-size: var(--grain-size) var(--grain-size);
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+  background-image: var(--grain-image);
 }
 .custom-cursor {
   position: fixed;
@@ -2142,6 +2143,15 @@ body.menu-open .theme-tab { visibility: hidden; }
 }
 .film-vignette {
   background: radial-gradient(transparent 55%, rgb(0 0 0 / .45));
+}
+.film-grain {
+  position: absolute;
+  inset: 20% 12% auto auto;
+  width: min(400px, 72vw);
+  height: min(400px, 65vh);
+  opacity: .09;
+  background: var(--grain-image) 0 0 / var(--grain-size);
+  mask-image: radial-gradient(ellipse, black 24%, transparent 72%);
 }
 .aurora-field i {
   position: absolute;
