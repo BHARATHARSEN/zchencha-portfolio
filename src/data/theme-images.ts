@@ -2,15 +2,31 @@ import { THEME_IDS, type ThemeId } from "@/themes/registry";
 import { site } from "./site";
 import generated from "./theme-images.generated.json";
 
-export const IMAGE_SLOTS = ["hero", "about", "gallery-1", "gallery-2", "gallery-3", "gallery-4", "og"] as const;
+export const IMAGE_SLOTS = [
+  "hero",
+  "about",
+  "gallery-1",
+  "gallery-2",
+  "gallery-3",
+  "gallery-4",
+  "og",
+] as const;
 export type ImageSlot = (typeof IMAGE_SLOTS)[number];
 
 const prefixes = ["CIN", "EDI", "NEO", "FLM", "BRU", "AUR"];
 const suffixes = ["HERO", "ABOUT", "G1", "G2", "G3", "G4", "OG"];
 
-export const THEME_IMAGE_IDS = Object.fromEntries(THEME_IDS.map((id, themeIndex) => [
-  id, Object.fromEntries(IMAGE_SLOTS.map((slot, slotIndex) => [slot, `${prefixes[themeIndex]}-${suffixes[slotIndex]}`])),
-])) as Record<ThemeId, Record<ImageSlot, string>>;
+export const THEME_IMAGE_IDS = Object.fromEntries(
+  THEME_IDS.map((id, themeIndex) => [
+    id,
+    Object.fromEntries(
+      IMAGE_SLOTS.map((slot, slotIndex) => [
+        slot,
+        `${prefixes[themeIndex]}-${suffixes[slotIndex]}`,
+      ]),
+    ),
+  ]),
+) as Record<ThemeId, Record<ImageSlot, string>>;
 
 const fallbacks: Record<ImageSlot, string> = {
   hero: site.images.hero,
@@ -23,6 +39,22 @@ const fallbacks: Record<ImageSlot, string> = {
 };
 
 export function resolveImage(theme: ThemeId, slot: ImageSlot) {
-  return (generated as Record<string, string>)[THEME_IMAGE_IDS[theme][slot]] ?? fallbacks[slot];
+  return (
+    (generated as Record<string, string>)[THEME_IMAGE_IDS[theme][slot]] ??
+    fallbacks[slot]
+  );
 }
 
+export type ThemeImageSources = Partial<
+  Record<ThemeId, Partial<Record<ImageSlot, string>>>
+>;
+
+export const themeImageSources: ThemeImageSources = {};
+for (const theme of THEME_IDS) {
+  for (const slot of IMAGE_SLOTS) {
+    const url = (generated as Record<string, string>)[
+      THEME_IMAGE_IDS[theme][slot]
+    ];
+    if (url) (themeImageSources[theme] ??= {})[slot] = url;
+  }
+}

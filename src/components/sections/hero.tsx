@@ -38,6 +38,7 @@ export function Hero() {
           <div className="hero-image">
             <ThemeImage
               slot="hero"
+              src={site.images.hero}
               alt={imageAlt(site.images.hero)}
               fill
               priority

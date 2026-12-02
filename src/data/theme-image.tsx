@@ -1,15 +1,15 @@
 "use client";
 
 import Image, { type ImageProps } from "next/image";
-import { useSyncExternalStore } from "react";
 import { useTheme } from "@/themes/context";
-import { DEFAULT_THEME } from "@/themes/registry";
-import { resolveImage, type ImageSlot } from "./theme-images";
+import type { ImageSlot } from "./theme-images";
 
-const subscribe = () => () => {};
-
-export function ThemeImage({ slot, alt, ...props }: Omit<ImageProps, "src"> & { slot: ImageSlot }) {
-  const { theme } = useTheme();
-  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
-  return <Image {...props} alt={alt} src={resolveImage(hydrated ? theme : DEFAULT_THEME, slot)} />;
+export function ThemeImage({
+  slot,
+  src,
+  alt,
+  ...props
+}: ImageProps & { slot: ImageSlot }) {
+  const { theme, images } = useTheme();
+  return <Image {...props} alt={alt} src={images[theme]?.[slot] ?? src} />;
 }

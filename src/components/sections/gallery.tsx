@@ -47,6 +47,7 @@ export function Gallery() {
               >
                 <ThemeImage
                   slot={`gallery-${index + 1}` as ImageSlot}
+                  src={image.src}
                   alt={image.alt}
                   fill
                   sizes="(max-width: 700px) 90vw, 45vw"
@@ -103,6 +104,7 @@ export function Gallery() {
           <ThemeImage
             className="lightbox-image"
             slot={`gallery-${galleryIndex + 1}` as ImageSlot}
+            src={site.images.gallery[galleryIndex].src}
             alt={site.images.gallery[galleryIndex].alt}
             fill
             sizes="90vw"

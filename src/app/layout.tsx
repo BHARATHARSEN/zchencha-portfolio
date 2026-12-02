@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { resolveImage } from "@/data/theme-images";
+import { resolveImage, themeImageSources } from "@/data/theme-images";
 import { site } from "@/data/site";
 import { SkipLink } from "@/components/layout/skip-link";
 import { Grain } from "@/components/layout/grain";
@@ -44,7 +44,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        <ThemeProvider>
+        <ThemeProvider images={themeImageSources}>
           <MotionProvider>
             <SkipLink />
             <Grain />

@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useLayoutEffect, useRef, useState } from "react";
+import type { ThemeImageSources } from "@/data/theme-images";
 import { registerThemeEases } from "./presets";
 import { flushSync } from "react-dom";
 import { DEFAULT_THEME, isTheme, type Intensity, type ThemeId } from "./registry";
@@ -11,6 +12,7 @@ type SwitchScroll = {
 
 type ThemeState = {
   switchScroll: SwitchScroll;
+  images: ThemeImageSources;
   theme: ThemeId;
   intensity: Intensity;
   themeVersion: number;
@@ -43,7 +45,7 @@ function persist(key: "theme" | "intensity", param: "theme" | "motion", value: s
   }
 }
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
+export function ThemeProvider({ children, images }: { children: React.ReactNode; images: ThemeImageSources }) {
   const switchScroll = useRef<SwitchScroll["current"]>(null);
   const request = useRef(0);
   const fade = useRef<HTMLDivElement>(null);
@@ -107,7 +109,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <ThemeContext.Provider value={{ switchScroll, theme, intensity, themeVersion, setTheme, setIntensity }}>
+    <ThemeContext.Provider value={{ switchScroll, images, theme, intensity, themeVersion, setTheme, setIntensity }}>
       {children}
       <div ref={fade} className="theme-fade" aria-hidden="true" />
     </ThemeContext.Provider>

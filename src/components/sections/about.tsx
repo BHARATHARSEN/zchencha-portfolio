@@ -47,6 +47,7 @@ export function About() {
         <figure className="about-photo">
           <ThemeImage
             slot="about"
+            src={site.images.about}
             alt={imageAlt(site.images.about)}
             fill
             sizes="(max-width: 700px) 85vw, 27vw"
