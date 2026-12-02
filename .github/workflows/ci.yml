@@ -39,7 +39,6 @@ jobs:
       - run: tar -xzf /tmp/portfolio-next.tgz
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --project=desktop-chromium --project=mobile-chromium --project=reduced-motion --grep-invert "@visual|@perf"
-      - run: npx playwright test --project=desktop-chromium --grep @perf --workers=1
   themes:
     needs: build
     runs-on: ubuntu-latest
@@ -62,5 +61,16 @@ jobs:
       - run: tar -xzf /tmp/portfolio-next.tgz
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --config=playwright.themes.config.ts --project='${{ matrix.device }}@${{ matrix.theme }}' --grep-invert "@visual|@perf"
-      - if: matrix.device == 'desktop-chromium'
-        run: npx playwright test --config=playwright.themes.config.ts --project='${{ matrix.device }}@${{ matrix.theme }}' --grep @perf --workers=1
+  performance:
+    needs: build
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install chromium
+      - run: npx playwright test --config=playwright.themes.config.ts --project='desktop-chromium*' --grep @perf --workers=1

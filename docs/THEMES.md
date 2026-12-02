@@ -47,4 +47,4 @@ Run `node scripts/import-theme-images.mjs [sourceDir]` after the source exports 
 - Each non-default theme has a 14 kB minified CSS budget and a 35 kB gzip lazy JavaScript budget. Theme fonts load when CSS references them. The pinned Latin WOFF2 files and license notices are in `src/themes/fonts/`, so the build runs without a Google Fonts connection.
 - `npx playwright test` runs the five Cinematic device projects. `npm run test:themes` runs all six themes on those projects and omits visuals. The frame-time checks run serially so other Playwright browsers cannot compete for the same compositor.
 - `npm run test:visual` runs desktop and mobile Chromium snapshots for each theme. Cinematic retains all 20 screenshots from `4b3bda2`.
-- CI uses Node 22 with desktop Chromium, mobile Chromium and reduced-motion Chromium projects.
+- CI uses Node 22 and Chromium. Linux runs the behavior matrix from one build. A dedicated macOS runner samples desktop frame times across all six themes.
