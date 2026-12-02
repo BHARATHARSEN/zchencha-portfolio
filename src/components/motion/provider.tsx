@@ -283,7 +283,27 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
           { scale: 1, duration: 0.3, clearProps: "transform" },
         );
     }
-    if (element.hidden || !recovery.current) return;
+    if (element.hidden) return;
+    if (
+      !reduce &&
+      route.current.kind === "curtain-up" &&
+      Number(gsap.getProperty(element, "yPercent")) < 62
+    ) {
+      // Reveal both the heading and the still's frame before the first arrival paint.
+      const elapsed = recovery.current ? 0 : (tween.current?.time() ?? 0);
+      clearTimeout(recovery.current);
+      recovery.current = undefined;
+      tween.current?.kill();
+      gsap.set(element, { yPercent: 62 });
+      tween.current = reveal(
+        element,
+        { ...route.current, in: Math.max(0, route.current.in - elapsed) },
+        reduce,
+        clearCurtain,
+      );
+      return;
+    }
+    if (!recovery.current) return;
     clearTimeout(recovery.current);
     recovery.current = undefined;
     // A slow route can already be uncovering when React commits the destination.

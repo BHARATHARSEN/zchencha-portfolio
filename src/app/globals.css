@@ -994,6 +994,7 @@ h2 {
   margin-block: 32px;
 }
 .case img {
+  background: var(--photo-matte);
   width: 100%;
   height: 55svh;
   object-fit: cover;
