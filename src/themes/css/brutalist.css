@@ -53,4 +53,16 @@ html[data-theme="brutalist"] {
   & .custom-cursor { width: 14px; height: 14px; border: 0; border-radius: 0; background: var(--white); mix-blend-mode: difference; }
   & .custom-cursor.cursor-active { mix-blend-mode: normal; background: var(--orange); color: var(--white); }
   & .cursor-dot { display: none; }
+  & :is(.wordmark span, .orange-dot) { color: var(--white); background: var(--orange); }
+  & .hero { background: var(--black); }
+  & :is(.hero-cta, .case > a:first-child, .footer a, .social-directory a, .social-icons a):hover { color: var(--white); }
+  & .project-row:is(:hover, :focus-visible) :is(.project-description, .project-number) { color: var(--black); }
+  @media (min-width: 1024px) {
+    & .hero-layout { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    & .hero-visual { position: relative; inset: auto; clip-path: none; aspect-ratio: 4 / 5; height: auto; min-height: 0; max-height: 66svh; }
+    & .hero-title { font-size: clamp(64px, 11.6vw, 220px); }
+    & .hero-copy { position: relative; z-index: 2; }
+  }
+  & .about-word { position: relative; isolation: isolate; color: var(--white); }
+  & .about-highlight { position: absolute; inset: 10% -1px; z-index: -1; background: var(--orange); transform-origin: left; }
 }

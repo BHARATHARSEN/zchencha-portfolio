@@ -23,8 +23,12 @@ export default function NeonGlitch({ calm }: { calm: boolean }) {
     const paint = () => {
       context.clearRect(0, 0, columns * cell, rows * cell);
       for (const [index, char] of letters.entries()) {
-        context.globalAlpha = char % 7 === 0 ? 1 : .3;
-        context.fillText(glyph(char), index % columns * cell + 8, Math.floor(index / columns) * cell + 18);
+        context.globalAlpha = char % 7 === 0 ? 1 : 0.3;
+        context.fillText(
+          glyph(char),
+          (index % columns) * cell + 8,
+          Math.floor(index / columns) * cell + 18,
+        );
       }
     };
     const resize = () => {
@@ -34,7 +38,10 @@ export default function NeonGlitch({ calm }: { calm: boolean }) {
       canvas.height = Math.round(height * dpr);
       columns = Math.ceil(width / cell);
       rows = Math.ceil(height / cell);
-      letters = Uint8Array.from({ length: columns * rows }, (_, index) => (index * 19 + Math.floor(index / 11)) % 97);
+      letters = Uint8Array.from(
+        { length: columns * rows },
+        (_, index) => (index * 19 + Math.floor(index / 11)) % 97,
+      );
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
       context.font = "12px monospace";
       context.fillStyle = getComputedStyle(canvas).getPropertyValue("--orange");
@@ -63,5 +70,11 @@ export default function NeonGlitch({ calm }: { calm: boolean }) {
     };
   }, [calm]);
 
-  return <canvas ref={canvasRef} className="theme-graphics neon-glitch" aria-hidden="true" />;
+  return (
+    <canvas
+      ref={canvasRef}
+      className="theme-graphics neon-glitch"
+      aria-hidden="true"
+    />
+  );
 }

@@ -11,7 +11,7 @@ export function watchGraphic(
   let last = 0;
   const frame = (seconds: number) => {
     if (seconds - last < 1 / 30) return;
-    time += Math.min(seconds - last, .05);
+    time += Math.min(seconds - last, 0.05);
     last = seconds;
     draw(time);
   };

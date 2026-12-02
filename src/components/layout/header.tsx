@@ -27,6 +27,7 @@ export function Header() {
     const lenis = scroller.current;
     lenis?.stop();
     document.body.classList.add("menu-open");
+    document.documentElement.classList.add("menu-open");
     const first = element?.querySelector<HTMLElement>(".mobile-menu a");
     first?.focus();
     const handleKey = (event: KeyboardEvent) => {
@@ -56,6 +57,7 @@ export function Header() {
       desktop.removeEventListener("change", closeOnDesktop);
       lenis?.start();
       document.body.classList.remove("menu-open");
+      document.documentElement.classList.remove("menu-open");
       document.removeEventListener("keydown", handleKey);
       element
         ?.querySelector<HTMLButtonElement>(".menu-toggle")
@@ -65,6 +67,7 @@ export function Header() {
   const closeForLink = () => {
     scroller.current?.start();
     document.body.classList.remove("menu-open");
+    document.documentElement.classList.remove("menu-open");
     setMenuOpen(false);
   };
 

@@ -1947,6 +1947,10 @@ body {
   font: 600 12px var(--font-label), sans-serif;
 }
 .theme-tab .theme-swatch {
+  --swatch-0: var(--black);
+  --swatch-1: var(--white);
+  --swatch-2: var(--orange);
+  --swatch-3: var(--accent-2);
   display: grid;
   grid-template-columns: repeat(2, 5px);
   gap: 2px;
@@ -2157,7 +2161,7 @@ body.menu-open .theme-tab { visibility: hidden; }
 }
 .route-curtain[data-kind="column-wipe"] .route-col {
   display: block;
-  background: var(--curtain-bg);
+  background: var(--curtain-bg) linear-gradient(90deg, var(--line), transparent 88%);
 }
 .route-curtain[data-kind="scanline"] .route-line {
   display: block;

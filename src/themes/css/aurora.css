@@ -45,4 +45,23 @@ html[data-theme="aurora"] {
     & .project-row { transition: transform .4s cubic-bezier(.16, 1, .3, 1); }
     & .project-row:is(:hover, :focus-visible) { transform: translateY(-4px); }
   }
+  & .marquee { background: var(--black); }
+  & .button {
+    position: relative; isolation: isolate; overflow: clip;
+    background: linear-gradient(var(--surface), var(--surface)) padding-box,
+      linear-gradient(135deg, var(--orange), var(--accent-2)) border-box;
+    border-color: transparent;
+  }
+  & .button::after {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(110deg, transparent 30%, #eef1ff24 50%, transparent 70%);
+    transform: translateX(-100%); pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .button:hover::after { transform: translateX(100%); transition: transform .6s ease; }
+  }
+  @media (min-width: 1024px) {
+    & .hero-layout { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    & .hero-visual { position: relative; inset: auto; clip-path: none; min-height: 0; max-height: 66svh; }
+  }
 }

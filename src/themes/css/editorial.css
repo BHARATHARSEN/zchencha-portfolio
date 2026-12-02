@@ -30,6 +30,7 @@ html[data-theme="editorial"] {
     letter-spacing: .06em;
   }
   & .ghost { font-weight: 400; }
+  & .about-word { color: var(--white); }
   & .marquee { color: var(--white); border-block: 1px solid var(--line); }
   & .marquee-track { font-family: var(--font-serif), serif; font-style: italic; }
   & .video-thumb { border: 1px solid var(--line); }
@@ -55,5 +56,18 @@ html[data-theme="editorial"] {
       pointer-events: none;
       background: repeating-linear-gradient(90deg, #1514130a 0 1px, transparent 1px calc(100% / 3));
     }
+  }
+  & .marquee { background: var(--black); }
+  & .button-orange:hover { color: var(--black); background: var(--muted); }
+  & .button-orange { border-color: var(--white); }
+  & .button-orange::after {
+    content: ""; width: 12px; height: 1px; background: currentColor;
+    margin-inline-start: 8px; transform: scaleX(0); transform-origin: left;
+    transition: transform .25s ease;
+  }
+  & .button-orange:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+  @media (min-width: 1024px) {
+    & .hero-visual { position: relative; inset: auto; clip-path: none; max-height: 68svh; }
+    & .hero-image { inset: 0; }
   }
 }
