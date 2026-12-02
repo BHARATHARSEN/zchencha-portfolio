@@ -4,7 +4,7 @@ on:
     branches: [feature/test]
   pull_request:
 jobs:
-  verify:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,10 +17,31 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm run check:size
+      - run: tar --exclude='.next/cache' -czf /tmp/portfolio-next.tgz .next
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-next
+          path: /tmp/portfolio-next.tgz
+  verify:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-next
+          path: /tmp
+      - run: tar -xzf /tmp/portfolio-next.tgz
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --project=desktop-chromium --project=mobile-chromium --project=reduced-motion --grep-invert "@visual|@perf"
       - run: npx playwright test --project=desktop-chromium --grep @perf --workers=1
   themes:
+    needs: build
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -34,6 +55,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-next
+          path: /tmp
+      - run: tar -xzf /tmp/portfolio-next.tgz
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --config=playwright.themes.config.ts --project='${{ matrix.device }}@${{ matrix.theme }}' --grep-invert "@visual|@perf"
       - if: matrix.device == 'desktop-chromium'
