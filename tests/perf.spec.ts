@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures";
 
-test("wheel frame time and layout stability", async ({ page, theme }, info) => {
+test("@perf wheel frame time and layout stability", async ({ page, theme }, info) => {
   test.skip(!info.project.name.startsWith("desktop-chromium"));
   await page.addInitScript(() => {
     let shifts = 0;
