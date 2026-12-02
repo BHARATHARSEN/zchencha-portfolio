@@ -105,12 +105,28 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
           duration: 1.2,
           wheelMultiplier: 1,
           touchMultiplier: 1,
-          virtualScroll: (event) => {
-            const multiplier = event.event.type.startsWith("touch")
-              ? lenis.options.touchMultiplier
-              : lenis.options.wheelMultiplier;
-            event.deltaX *= multiplier;
-            event.deltaY *= multiplier;
+          virtualScroll: (input) => {
+            const { event } = input;
+            const wheel = event.type === "wheel";
+            const multiplier = wheel
+              ? lenis.options.wheelMultiplier
+              : lenis.options.touchMultiplier;
+            input.deltaX *= multiplier;
+            input.deltaY *= multiplier;
+
+            // Drop queued momentum if it would carry the page past a reversal.
+            const pending = lenis.targetScroll - lenis.animatedScroll;
+            if (
+              wheel &&
+              !event.ctrlKey &&
+              lenis.isScrolling === "smooth" &&
+              !lenis.isStopped &&
+              !lenis.isLocked &&
+              pending * input.deltaY < 0 &&
+              Math.abs(input.deltaY) <= Math.abs(pending)
+            ) {
+              lenis.scrollTo(lenis.animatedScroll, { immediate: true });
+            }
             return true;
           },
           anchors: false,
