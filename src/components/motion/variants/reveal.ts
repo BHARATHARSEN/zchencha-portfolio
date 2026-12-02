@@ -20,12 +20,24 @@ export function revealVariant({ all, calm, preset }: VariantContext) {
   }
 
   const variant = preset.hero !== "expand";
-  const travel = { "mask-up": 40, "fade-up": 24, scan: 0, develop: 16, "hard-cut": 0, "blur-up": 20 }[preset.reveal] * (calm ? .4 : 1);
+  const travel =
+    {
+      "mask-up": 40,
+      "fade-up": 24,
+      scan: 0,
+      develop: 16,
+      "hard-cut": 0,
+      "blur-up": 20,
+    }[preset.reveal] * (calm ? 0.4 : 1);
   const scan = variant && preset.reveal === "scan";
   for (const element of all("[data-reveal]")) {
     gsap.fromTo(
       element,
-      { y: travel, opacity: scan ? 1 : 0, ...(scan && { clipPath: "inset(0 0 100% 0)" }) },
+      {
+        y: travel,
+        opacity: scan ? 1 : 0,
+        ...(scan && { clipPath: "inset(0 0 100% 0)" }),
+      },
       {
         y: 0,
         opacity: 1,
@@ -75,7 +87,7 @@ export function contactVariant({ select, calm }: VariantContext) {
           scrollTrigger: {
             trigger: ".contact-copy",
             start: "top 75%",
-            },
+          },
         },
       ),
   });

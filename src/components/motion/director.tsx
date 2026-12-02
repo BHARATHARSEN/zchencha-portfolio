@@ -8,12 +8,11 @@ import { heroVariant, enterHeroVariant } from "./variants/hero";
 import { marqueeVariant } from "./variants/marquee";
 import { aboutVariant } from "./variants/about";
 import { reelsVariant } from "./variants/reels";
-import { workVariant } from "./variants/work";
-import { galleryVariant } from "./variants/gallery";
 import { revealVariant, contactVariant } from "./variants/reveal";
 import { useTheme } from "@/themes/context";
-import { MOTION_PRESETS, registerThemeEases } from "@/themes/presets";
-import { installCustomCursor } from "./custom-cursor";
+import { getAlternateMotion, getPreset } from "@/themes/load-motion";
+
+let gallery: typeof import("./variants/gallery") | undefined;
 
 export function useHomeMotion({
   root,
@@ -21,12 +20,13 @@ export function useHomeMotion({
   root: RefObject<HTMLDivElement | null>;
 }) {
   const { theme, intensity, themeVersion } = useTheme();
-  const preset = MOTION_PRESETS[theme];
+  const preset = getPreset(theme);
+  const alternate = theme === "cinematic" ? undefined : getAlternateMotion();
   const calm = intensity === "calm";
   useGSAP(
     () => {
       const page = root.current;
-      if (!page) return;
+      if (!page || document.documentElement.dataset.theme !== theme) return;
       const mm = gsap.matchMedia();
       mm.add(
         {
@@ -50,20 +50,65 @@ export function useHomeMotion({
           const all = <T extends HTMLElement = HTMLElement>(selector: string) =>
             Array.from(page.querySelectorAll<T>(selector));
 
-          const ctx = { page, select, all, desktop, pointer, options, preset, calm };
+          const ctx = {
+            page,
+            select,
+            all,
+            desktop,
+            pointer,
+            options,
+            preset,
+            calm,
+            alternate,
+          };
           const header = select(".topbar");
           const heroImage = select<HTMLImageElement>(".hero-image img");
           const band = select(".marquee");
-          const cursor = pointer ? installCustomCursor(options, preset.cursor, calm) : null;
+          let cursor:
+            | ReturnType<typeof import("./variants/cursor").installCustomCursor>
+            | undefined;
+          if (pointer) {
+            window.addEventListener(
+              "pointermove",
+              (event) => {
+                void import("./variants/cursor").then((module) => {
+                  if (listeners.signal.aborted) return;
+                  contextSafe(() => {
+                    cursor = module.installCustomCursor(
+                      options,
+                      preset.cursor,
+                      calm,
+                    );
+                    cursor.move(event);
+                    module.workVariant(ctx);
+                    module.heroPointerVariant(ctx);
+                  })();
+                });
+              },
+              { ...options, once: true },
+            );
+          }
 
+          const cleanupHero = alternate?.alternateHero(ctx);
           heroVariant(ctx);
 
-          workVariant(ctx);
+          const { states, skew, marquee, speedReset, live } =
+            marqueeVariant(ctx);
 
-          const { states, skew, marquee, speedReset, live } = marqueeVariant(ctx);
-
-          reelsVariant(ctx);
-          galleryVariant(ctx);
+          const cleanupReels = reelsVariant(ctx);
+          let cleanupGallery = desktop
+            ? gallery?.galleryVariant(ctx)
+            : undefined;
+          const galleryReady =
+            desktop && !gallery
+              ? import("./variants/gallery").then((module) => {
+                  gallery = module;
+                  if (!listeners.signal.aborted)
+                    contextSafe(() => {
+                      cleanupGallery = module.galleryVariant(ctx);
+                    })();
+                })
+              : undefined;
 
           let lastDirection = false;
           const nav = all<HTMLAnchorElement>(
@@ -127,7 +172,8 @@ export function useHomeMotion({
           );
 
           const enterHero = contextSafe(() => {
-            if (!themeVersion) enterHeroVariant(ctx);
+            if (!themeVersion)
+              (alternate?.alternateEntrance ?? enterHeroVariant)(ctx);
           });
 
           let cleanupAbout: (() => void) | undefined;
@@ -140,7 +186,7 @@ export function useHomeMotion({
               });
             else enterHero();
 
-            cleanupAbout = aboutVariant(ctx);
+            cleanupAbout = (alternate?.alternateAbout ?? aboutVariant)(ctx);
             contactVariant(ctx);
             ScrollTrigger.refresh();
             void heroImage
@@ -150,16 +196,25 @@ export function useHomeMotion({
                 if (!listeners.signal.aborted) ScrollTrigger.refresh();
               });
             page.dataset.motionReady = "true";
-            document.documentElement.dataset.triggers = String(ScrollTrigger.getAll().length);
+            document.documentElement.dataset.triggers = String(
+              ScrollTrigger.getAll().length,
+            );
           });
           revealVariant(ctx);
-          if (themeVersion) setupText();
-          else void document.fonts.ready.then(() => setupText());
-          if (preset.hero !== "expand") void registerThemeEases();
+          if (themeVersion && !galleryReady) setupText();
+          else
+            void Promise.all([document.fonts.ready, galleryReady]).then(() =>
+              setupText(),
+            );
           return () => {
             delete page.dataset.motionReady;
-            listeners.abort();
+            // A default AbortError captures the GSAP teardown stack and can retain
+            // previous ScrollTrigger timelines through callbacks holding this signal.
+            listeners.abort("Home motion disposed");
             cleanupAbout?.();
+            cleanupHero?.();
+            cleanupReels?.();
+            cleanupGallery?.();
             live.disconnect();
             speedReset.kill();
             cursor?.remove();
@@ -172,6 +227,10 @@ export function useHomeMotion({
       );
       return () => mm.revert();
     },
-    { scope: root, dependencies: [themeVersion, intensity, theme], revertOnUpdate: true },
+    {
+      scope: root,
+      dependencies: [themeVersion, intensity, theme],
+      revertOnUpdate: true,
+    },
   );
 }

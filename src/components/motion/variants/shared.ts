@@ -12,9 +12,10 @@ export const relativePin = (
   invalidateOnRefresh: true,
   refreshPriority,
 });
- 
+
 export type VariantContext = {
   preset: MotionPreset;
+  alternate?: typeof import("./alternate");
   calm: boolean;
   page: HTMLElement;
   select: <T extends HTMLElement = HTMLElement>(selector: string) => T;

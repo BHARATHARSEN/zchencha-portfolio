@@ -2,7 +2,12 @@ import gsap from "gsap";
 import { site } from "@/data/site";
 import type { VariantContext } from "./shared";
 
-export function marqueeVariant({ select, options, preset, calm }: VariantContext) {
+export function marqueeVariant({
+  select,
+  options,
+  preset,
+  calm,
+}: VariantContext) {
   const hero = select(".hero");
   const band = select(".marquee");
   const bandTrack = select(".marquee-track");
@@ -46,11 +51,7 @@ export function marqueeVariant({ select, options, preset, calm }: VariantContext
     )
     .set(kicker, { textContent: site.heroKicker[1], yPercent: 110 })
     .to(kicker, { yPercent: 0, duration: 0.55, ease: "power3.inOut" })
-    .to(
-      kicker,
-      { yPercent: -110, duration: 0.55, ease: "power3.inOut" },
-      4.4,
-    )
+    .to(kicker, { yPercent: -110, duration: 0.55, ease: "power3.inOut" }, 4.4)
     .set(kicker, { textContent: site.heroKicker[0], yPercent: 110 })
     .to(kicker, { yPercent: 0, duration: 0.55, ease: "power3.inOut" });
   const states = new Map<Element, boolean>();
@@ -60,8 +61,7 @@ export function marqueeVariant({ select, options, preset, calm }: VariantContext
     rotate.paused(calm || document.hidden || !states.get(hero));
   };
   const live = new IntersectionObserver((entries) => {
-    for (const entry of entries)
-      states.set(entry.target, entry.isIntersecting);
+    for (const entry of entries) states.set(entry.target, entry.isIntersecting);
     updateLoops();
   });
   live.observe(band);

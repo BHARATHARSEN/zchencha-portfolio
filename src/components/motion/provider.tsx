@@ -4,25 +4,59 @@ import { createContext, useContext, useLayoutEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Flip } from "gsap/Flip";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { useTheme } from "@/themes/context";
 import { DEFAULT_THEME, isTheme } from "@/themes/registry";
-import { coverRoute, revealRoute } from "./variants/route";
+import { getAlternateMotion, getPreset } from "@/themes/load-motion";
 import type { MotionPreset } from "@/themes/types";
-import { MOTION_PRESETS } from "@/themes/presets";
 
-gsap.registerPlugin(ScrollTrigger, Flip, SplitText);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const ScrollContext = createContext<{ current: Lenis | null }>({
   current: null,
 });
-const TransitionContext = createContext<(href: string) => boolean>(() => false);
+const TransitionContext = createContext<
+  (href: string, point?: { x: number; y: number }) => boolean
+>(() => false);
 export const useScroller = () => useContext(ScrollContext);
 export const useRouteTransition = () => useContext(TransitionContext);
+
+function coverDefault(
+  element: HTMLElement,
+  route: MotionPreset["route"],
+  reduce: boolean,
+  _href: string,
+  arrive: () => void,
+) {
+  element.dataset.kind = route.kind;
+  return gsap
+    .timeline({ onComplete: arrive })
+    .fromTo(
+      element,
+      reduce ? { opacity: 0, yPercent: 0 } : { opacity: 1, yPercent: 100 },
+      reduce
+        ? { opacity: 1, duration: 0.07 }
+        : { yPercent: 13, duration: route.out, ease: route.ease },
+    );
+}
+
+function reveal(
+  element: HTMLElement,
+  route: MotionPreset["route"],
+  reduce: boolean,
+  finished: () => void,
+) {
+  const custom = getAlternateMotion()?.revealRoute;
+  if (custom) return custom(element, route, reduce, finished);
+  return gsap.timeline({ onComplete: finished }).to(element, {
+    ...(reduce ? { opacity: 0 } : { yPercent: 100 }),
+    duration: reduce ? 0.07 : route.in,
+    ease: "power2.out",
+  });
+}
 
 export function MotionProvider({ children }: { children: React.ReactNode }) {
   const { theme, switchScroll } = useTheme();
@@ -31,51 +65,31 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
   const curtain = useRef<HTMLDivElement>(null);
   const pending = useRef<string | null>(null);
   const tween = useRef<gsap.core.Timeline | null>(null);
-  const route = useRef<MotionPreset["route"]>(MOTION_PRESETS.cinematic.route);
+  const route = useRef<MotionPreset["route"]>(getPreset(DEFAULT_THEME).route);
   const recovery = useRef<number | undefined>(undefined);
   const pathname = usePathname();
   const previous = useRef(pathname);
   const router = useRouter();
 
   function clearCurtain() {
+    pending.current = null;
     if (curtain.current) curtain.current.hidden = true;
     document.documentElement.classList.remove("is-routing");
   }
 
   useLayoutEffect(() => {
     const lenis = scroller.current;
-    if (lenis) Object.assign(lenis.options, MOTION_PRESETS[theme].lenis);
+    if (lenis) Object.assign(lenis.options, getPreset(theme).lenis);
   }, [theme]);
 
   useLayoutEffect(() => {
-    switchScroll.current = () => {
-      const sectionTop = (section: HTMLElement) =>
-        ScrollTrigger.getAll().find((trigger) => trigger.pin === section)?.start
-        ?? scrollY + section.getBoundingClientRect().top;
-      const sections = Array.from(document.querySelectorAll<HTMLElement>(
-        "#home, #about, #videos, #projects, #gallery, #socials, #contact",
-      ));
-      const y = scrollY;
-      const anchor = sections.reduce<HTMLElement | undefined>((nearest, section) =>
-        !nearest || Math.abs(sectionTop(section) - y) < Math.abs(sectionTop(nearest) - y)
-          ? section : nearest, undefined);
-      const offset = anchor ? y - sectionTop(anchor) : 0;
-      const lenis = scroller.current;
-      lenis?.stop();
-      return () => {
-        ScrollTrigger.refresh();
-        lenis?.resize();
-        const position = anchor
-          ? Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, sectionTop(anchor) + offset))
-          : y;
-        if (lenis) {
-          lenis.scrollTo(position, { immediate: true, force: true });
-          if (!document.querySelector(".theme-dialog[open]")) lenis.start();
-        } else window.scrollTo(0, position);
-        ScrollTrigger.update();
-      };
+    switchScroll.current = async () => {
+      const { captureSwitchScroll } = await import("@/themes/switch-scroll");
+      return captureSwitchScroll(scroller.current);
     };
-    return () => { switchScroll.current = null; };
+    return () => {
+      switchScroll.current = null;
+    };
   }, [switchScroll]);
 
   const { contextSafe } = useGSAP(
@@ -87,20 +101,21 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
         const lenis = new Lenis({
           autoRaf: false,
           smoothWheel: true,
-          ...MOTION_PRESETS[theme].lenis,
+          ...getPreset(theme).lenis,
           duration: 1.2,
           wheelMultiplier: 1,
           touchMultiplier: 1,
           virtualScroll: (event) => {
             const multiplier = event.event.type.startsWith("touch")
-              ? lenis.options.touchMultiplier : lenis.options.wheelMultiplier;
+              ? lenis.options.touchMultiplier
+              : lenis.options.wheelMultiplier;
             event.deltaX *= multiplier;
             event.deltaY *= multiplier;
             return true;
           },
           anchors: false,
         });
-        Object.assign(lenis.options, MOTION_PRESETS[theme].lenis);
+        Object.assign(lenis.options, getPreset(theme).lenis);
         scroller.current = lenis;
         document.documentElement.classList.add("js-motion");
         const tick = (seconds: number) => lenis.raf(seconds * 1000);
@@ -186,31 +201,44 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
     { scope: root },
   );
 
-  const navigate = contextSafe((href: string) => {
-    const element = curtain.current;
-    if (!element || new URL(href, location.href).pathname === pathname)
-      return false;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const activeTheme = document.documentElement.dataset.theme;
-    route.current = MOTION_PRESETS[isTheme(activeTheme) ? activeTheme : DEFAULT_THEME].route;
-    if (pending.current) return true;
-    tween.current?.kill();
-    window.clearTimeout(recovery.current);
-    pending.current = href;
-    element.hidden = false;
-    document.documentElement.classList.add("is-routing");
+  const navigate = contextSafe(
+    (href: string, point?: { x: number; y: number }) => {
+      const element = curtain.current;
+      if (!element || new URL(href, location.href).pathname === pathname)
+        return false;
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const activeTheme = document.documentElement.dataset.theme;
+      route.current = getPreset(
+        isTheme(activeTheme) ? activeTheme : DEFAULT_THEME,
+      ).route;
+      if (pending.current) return true;
+      tween.current?.kill();
+      window.clearTimeout(recovery.current);
+      pending.current = href;
+      element.hidden = false;
+      document.documentElement.classList.add("is-routing");
 
-    const preset = route.current;
-    tween.current = coverRoute(element, preset, reduce, href, () => {
-      router.push(href, { scroll: false });
-      // Start uncovering at the next paint even if the next route is still streaming.
-      recovery.current = window.setTimeout(() => {
-        recovery.current = undefined;
-        if (!element.hidden) tween.current = revealRoute(element, preset, reduce, clearCurtain);
-      }, 0);
-    });
-    return true;
-  });
+      const preset = route.current;
+      if (preset.kind === "film-burn")
+        element.style.transformOrigin = point
+          ? `${point.x}px ${point.y}px`
+          : "center";
+      const cover =
+        preset.kind === "curtain-up"
+          ? coverDefault
+          : (getAlternateMotion()?.coverRoute ?? coverDefault);
+      tween.current = cover(element, preset, reduce, href, () => {
+        router.push(href, { scroll: false });
+        // Start uncovering at the next paint even if the next route is still streaming.
+        recovery.current = window.setTimeout(() => {
+          recovery.current = undefined;
+          if (!element.hidden)
+            tween.current = reveal(element, preset, reduce, clearCurtain);
+        }, 0);
+      });
+      return true;
+    },
+  );
 
   useLayoutEffect(() => {
     if (previous.current === pathname) return;
@@ -223,17 +251,28 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
     const position = target
       ? Math.max(0, scrollY + target.getBoundingClientRect().top - 80)
       : 0;
-    if (scroller.current) scroller.current.scrollTo(position, { immediate: true, force: true });
+    if (scroller.current)
+      scroller.current.scrollTo(position, { immediate: true, force: true });
     else window.scrollTo(0, position);
 
     const element = curtain.current;
-    if (!href || !element || element.hidden || !recovery.current) return;
+    if (!href || !element) return;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (route.current.kind === "blur-dissolve" && !reduce) {
+      const nextMain = root.current?.querySelector("main");
+      if (nextMain)
+        gsap.fromTo(
+          nextMain,
+          { scale: 0.985 },
+          { scale: 1, duration: 0.3, clearProps: "transform" },
+        );
+    }
+    if (element.hidden || !recovery.current) return;
     clearTimeout(recovery.current);
     recovery.current = undefined;
     // A slow route can already be uncovering when React commits the destination.
     if (!tween.current?.isActive())
-      tween.current = revealRoute(element, route.current, reduce, clearCurtain);
+      tween.current = reveal(element, route.current, reduce, clearCurtain);
   }, [pathname]);
 
   return (
@@ -247,7 +286,9 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
             hidden
             aria-hidden="true"
           >
-            {[0, 1, 2, 3, 4].map((column) => <span key={column} className="route-col" />)}
+            {[0, 1, 2, 3, 4].map((column) => (
+              <span key={column} className="route-col" />
+            ))}
             <span className="route-line" />
           </div>
         </div>

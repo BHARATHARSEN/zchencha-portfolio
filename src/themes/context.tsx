@@ -1,13 +1,24 @@
 "use client";
 
-import { createContext, useContext, useLayoutEffect, useRef, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import type { ThemeImageSources } from "@/data/theme-images";
-import { registerThemeEases } from "./presets";
+import { loadThemeMotion } from "./load-motion";
 import { flushSync } from "react-dom";
-import { DEFAULT_THEME, isTheme, type Intensity, type ThemeId } from "./registry";
+import {
+  DEFAULT_THEME,
+  isTheme,
+  type Intensity,
+  type ThemeId,
+} from "./registry";
 
 type SwitchScroll = {
-  current: (() => () => void) | null;
+  current: (() => Promise<() => void>) | null;
 };
 
 type ThemeState = {
@@ -23,17 +34,25 @@ type ThemeState = {
 const ThemeContext = createContext<ThemeState | null>(null);
 
 function readTheme() {
-  const value = typeof document === "undefined" ? undefined : document.documentElement.dataset.theme;
+  const value =
+    typeof document === "undefined"
+      ? undefined
+      : document.documentElement.dataset.theme;
   return isTheme(value) ? value : DEFAULT_THEME;
 }
 
 function readIntensity(): Intensity {
-  return typeof document !== "undefined" && document.documentElement.dataset.intensity === "calm"
+  return typeof document !== "undefined" &&
+    document.documentElement.dataset.intensity === "calm"
     ? "calm"
     : "full";
 }
 
-function persist(key: "theme" | "intensity", param: "theme" | "motion", value: string) {
+function persist(
+  key: "theme" | "intensity",
+  param: "theme" | "motion",
+  value: string,
+) {
   document.documentElement.dataset[key] = value;
   try {
     localStorage.setItem("zc-" + key, value);
@@ -45,7 +64,13 @@ function persist(key: "theme" | "intensity", param: "theme" | "motion", value: s
   }
 }
 
-export function ThemeProvider({ children, images }: { children: React.ReactNode; images: ThemeImageSources }) {
+export function ThemeProvider({
+  children,
+  images,
+}: {
+  children: React.ReactNode;
+  images: ThemeImageSources;
+}) {
   const switchScroll = useRef<SwitchScroll["current"]>(null);
   const request = useRef(0);
   const fade = useRef<HTMLDivElement>(null);
@@ -59,9 +84,18 @@ export function ThemeProvider({ children, images }: { children: React.ReactNode;
   const [themeVersion, updateVersion] = useState(0);
 
   useLayoutEffect(() => {
-    updateTheme(readTheme());
-    updateIntensity(readIntensity());
-    setHydrated(true);
+    const initial = readTheme();
+    function sync() {
+      updateTheme(readTheme());
+      updateIntensity(readIntensity());
+      setHydrated(true);
+    }
+    if (
+      initial === DEFAULT_THEME ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      sync();
+    else void loadThemeMotion().then(sync, sync);
   }, []);
 
   async function setTheme(value: ThemeId) {
@@ -71,24 +105,39 @@ export function ThemeProvider({ children, images }: { children: React.ReactNode;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     animation.current?.cancel();
     if (overlay && !reduce && value !== oldTheme) {
-      overlay.style.background = getComputedStyle(document.documentElement).getPropertyValue("--curtain-bg");
-      const entering = overlay.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 110, fill: "forwards" });
+      overlay.style.background = getComputedStyle(
+        document.documentElement,
+      ).getPropertyValue("--curtain-bg");
+      const entering = overlay.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 110,
+        fill: "forwards",
+      });
       animation.current = entering;
       await entering.finished.catch(() => {});
       if (sequence !== request.current) return;
     }
     if (value === oldTheme && value === theme) return;
-    restoreScroll.current ??= switchScroll.current?.();
+    if (!restoreScroll.current && switchScroll.current) {
+      const restore = await switchScroll.current();
+      if (sequence !== request.current) {
+        restore();
+        return;
+      }
+      restoreScroll.current = restore;
+    }
     persist("theme", "theme", value);
     // Resolve styles before asking the FontFaceSet for fonts used by this theme.
     document.body.getBoundingClientRect();
     if (!reduce) {
       let deadline: ReturnType<typeof setTimeout> | undefined;
       await Promise.race([
-        Promise.all([document.fonts.ready, value === DEFAULT_THEME ? null : registerThemeEases()]),
-        new Promise((resolve) => { deadline = setTimeout(resolve, 800); }),
+        document.fonts.ready,
+        new Promise((resolve) => {
+          deadline = setTimeout(resolve, 800);
+        }),
       ]);
       clearTimeout(deadline);
+      if (value !== DEFAULT_THEME) await loadThemeMotion().catch(() => {});
     }
     if (sequence !== request.current) return;
     flushSync(() => {
@@ -99,17 +148,32 @@ export function ThemeProvider({ children, images }: { children: React.ReactNode;
     restoreScroll.current = undefined;
     if (overlay && !reduce) {
       animation.current?.cancel();
-      animation.current = overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110 });
+      animation.current = overlay.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 110,
+      });
     }
   }
 
-  function setIntensity(value: Intensity) {
+  async function setIntensity(value: Intensity) {
+    if (value === intensity) return;
+    const restore = await switchScroll.current?.();
     persist("intensity", "motion", value);
-    updateIntensity(value);
+    flushSync(() => updateIntensity(value));
+    restore?.();
   }
 
   return (
-    <ThemeContext.Provider value={{ switchScroll, images, theme, intensity, themeVersion, setTheme, setIntensity }}>
+    <ThemeContext.Provider
+      value={{
+        switchScroll,
+        images,
+        theme,
+        intensity,
+        themeVersion,
+        setTheme,
+        setIntensity,
+      }}
+    >
       {children}
       <div ref={fade} className="theme-fade" aria-hidden="true" />
     </ThemeContext.Provider>
