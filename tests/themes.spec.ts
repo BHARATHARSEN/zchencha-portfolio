@@ -242,15 +242,25 @@ test("route frames clear within the transition budget", async ({
     void client.send("Page.screencastFrameAck", { sessionId });
   });
   await page.evaluate(() => {
+    // The compositor may deliver an older frame after the DOM mutation.
+    // Mark the same paint as the destination, above the curtain, in two pixels
+    // of the downscaled screencast. Exclude those pixels from the calculation.
+    const marker = document.createElement("span");
+    marker.style.cssText =
+      "position:fixed;top:0;left:0;width:16px;height:16px;background:#16ff89;z-index:2147483647;pointer-events:none";
+    marker.setAttribute("aria-hidden", "true");
     const measure = () => {
       const data = document.documentElement.dataset;
       const curtain = document.querySelector<HTMLElement>(".route-curtain")!;
       if (!curtain.hidden) data.wipeStart ??= String(Date.now());
       if (curtain.hidden && data.wipeStart) data.wipeEnd ??= String(Date.now());
       if (
+        !data.wipeHeading &&
         document.querySelector("h1")?.textContent?.trim() === "The Open Frame"
-      )
-        data.wipeHeading ??= String(Date.now());
+      ) {
+        data.wipeHeading = String(Date.now());
+        document.body.append(marker);
+      }
     };
     new MutationObserver(measure).observe(document.body, {
       childList: true,
@@ -271,6 +281,12 @@ test("route frames clear within the transition budget", async ({
       page.getByRole("heading", { name: "The Open Frame" }),
     ).toBeInViewport();
     await expect(page.locator(".route-curtain")).toBeHidden();
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
   } finally {
     await client.send("Page.stopScreencast");
   }
@@ -281,26 +297,48 @@ test("route frames clear within the transition budget", async ({
     );
   expect(frames.length).toBeGreaterThan(5);
   expect([start, end, heading].every(Number.isFinite)).toBe(true);
-  const afterArrival = frames.filter(
-    ({ time }) => time >= heading && time <= end + 34,
-  );
-  expect(afterArrival.length).toBeGreaterThan(0);
   let max = 0;
-  for (const frame of afterArrival) {
-    const pixels = await sharp(Buffer.from(frame.data, "base64"))
+  let arrived = 0;
+  let worstFrame: Buffer | undefined;
+  for (const frame of frames.filter(({ time }) => time <= end + 34)) {
+    const png = Buffer.from(frame.data, "base64");
+    const { data: pixels, info: image } = await sharp(png)
       .removeAlpha()
       .raw()
-      .toBuffer();
+      .toBuffer({ resolveWithObject: true });
+    const painted = [22, 255, 137].every(
+      (channel, index) => Math.abs(channel - pixels[index]) <= 4,
+    );
+    if (!painted) continue;
+    arrived++;
     let matching = 0;
-    for (let index = 0; index < pixels.length; index += 3) {
-      if (
-        curtainColor.every(
-          (channel, offset) => Math.abs(channel - pixels[index + offset]) <= 1,
+    let total = 0;
+    for (let y = 0; y < image.height; y++) {
+      for (let x = 0; x < image.width; x++) {
+        if (x < 3 && y < 3) continue;
+        const index = (y * image.width + x) * 3;
+        total++;
+        if (
+          curtainColor.every(
+            (channel, offset) =>
+              Math.abs(channel - pixels[index + offset]) <= 1,
+          )
         )
-      )
-        matching++;
+          matching++;
+      }
     }
-    max = Math.max(max, (matching * 3) / pixels.length);
+    const coverage = matching / total;
+    if (coverage > max) {
+      max = coverage;
+      worstFrame = png;
+    }
+  }
+  expect(arrived).toBeGreaterThan(0);
+  if (max > 0.9 && worstFrame) {
+    await info.attach("dark-arrival-frame", {
+      body: worstFrame,
+      contentType: "image/png",
+    });
   }
   const duration = Math.round(end - start);
   info.annotations.push({
