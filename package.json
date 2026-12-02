@@ -11,11 +11,11 @@
     "test:e2e": "playwright test",
     "test:smoke": "playwright test --grep @smoke",
     "test:regression": "playwright test --grep @regression",
-    "test:visual": "playwright test --project=\"desktop-chromium*\" --project=\"mobile-chromium*\" --grep @visual",
+    "test:visual": "playwright test --config=playwright.themes.config.ts --project=\"desktop-chromium*\" --project=\"mobile-chromium*\" --grep @visual",
     "test:a11y": "playwright test --grep @a11y",
     "check": "npm run lint && npm run typecheck && npm run build && npm run check:size && npm run test:e2e",
     "check:size": "node scripts/check-first-load.mjs",
-    "test:themes": "playwright test --project=\"*\" --grep-invert @visual"
+    "test:themes": "playwright test --config=playwright.themes.config.ts --grep-invert @visual"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

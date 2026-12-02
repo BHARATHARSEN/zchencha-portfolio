@@ -6,7 +6,8 @@ export const test = base.extend<{ theme: ThemeId }>({
   page: async ({ page, theme }, run) => {
     await page.addInitScript((initial) => {
       try {
-        if (!localStorage.getItem("zc-theme")) localStorage.setItem("zc-theme", initial);
+        if (!localStorage.getItem("zc-theme"))
+          localStorage.setItem("zc-theme", initial);
       } catch {}
     }, theme);
     await run(page);

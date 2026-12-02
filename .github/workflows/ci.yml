@@ -34,4 +34,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test --project='${{ matrix.device }}@${{ matrix.theme }}' --grep-invert @visual
+      - run: npx playwright test --config=playwright.themes.config.ts --project='${{ matrix.device }}@${{ matrix.theme }}' --grep-invert @visual
