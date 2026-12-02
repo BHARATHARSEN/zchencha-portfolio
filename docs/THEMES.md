@@ -43,7 +43,7 @@ Run `node scripts/import-theme-images.mjs [sourceDir]` after the source exports 
 
 ## Budgets and test matrix
 
-- First-load JavaScript for `/` has a 220 kB gzip ceiling. The baseline was 213.19 kB on `4b3bda2`.
+- First-load JavaScript for `/` has a 220 kB gzip ceiling. The baseline was 212.74 kB on `4b3bda2`.
 - Each non-default theme has a 14 kB minified CSS budget and a 35 kB gzip lazy JavaScript budget. Theme fonts load when CSS references them.
 - `npx playwright test` runs the five Cinematic device projects. `npm run test:themes` runs all six themes on those projects and omits visuals.
 - `npm run test:visual` runs desktop and mobile Chromium snapshots for each theme. Cinematic retains its original 22 screenshots.
